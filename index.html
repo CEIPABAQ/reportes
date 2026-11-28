@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <div class="pa-fondo">
@@ -468,7 +468,15 @@
         <button type="button" data-tipo="Flow" aria-pressed="false">Flow</button>
         <button type="button" data-tipo="Stock" aria-pressed="false">Stock</button>
       </div></div>
-      <div class="seg-fila"><span>Canal</span><select id="sel-canal" class="btn" data-draw="crm_canal_opciones" aria-label="Canal"><option value="">Todos los canales</option></select></div>
+      <div class="seg-fila"><span>Canal</span>
+        <div class="ctl ms" id="ctl-crm-canal">
+          <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="crm_canal_label">Todos los canales</span> ▾</button>
+          <div class="pop ms-pop" hidden>
+            <div class="ms-list" data-draw="crm_canal_opciones" role="group" aria-label="Canales"></div>
+            <div class="ms-acc"><span>Marca varios a la vez</span><button type="button" data-ms-limpiar="crm_canal">Quitar selección</button></div>
+          </div>
+        </div>
+      </div>
     </div>
     <label class="resalte"><input type="checkbox" checked data-resalte> <i aria-hidden="true"></i> Resaltar cifras por debajo del promedio</label>
     <div class="cards">
@@ -679,6 +687,35 @@
           <p class="nota-reco" data-draw="crm_reco_canal">—</p>
         </div>
       </div>
+      <div id="crm-velocidad-asesoras">
+        <h3>¿Quién hace la primera llamada y qué tan rápido?</h3>
+        <p class="say">Para los mismos leads nuevos, la asesora de Aircall que hizo la primera llamada y cuánto tiempo pasó desde que se creó el lead en HubSpot. Cada franja es el porcentaje de los leads de esa asesora; haz clic en una cifra para ver los leads.</p>
+        <div class="seg-fila"><span>Asesoras en la tabla</span>
+          <div class="ctl ms" id="ctl-crm-vel">
+            <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="crm_vel_label">Todas las asesoras</span> ▾</button>
+            <div class="pop ms-pop" hidden>
+              <div class="ms-list" data-draw="crm_vel_opciones" role="group" aria-label="Asesoras que se ven en la tabla"></div>
+              <div class="ms-acc"><button type="button" data-vel-todas>Ver todas</button><button type="button" data-vel-ninguna>Quitar todas</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="tw">
+          <table data-source="crm_velocidad_asesoras" data-row-key="asesora">
+            <thead><tr>
+              <th data-field="asesora" aria-sort="none" tabindex="0">Asesora (Aircall)</th>
+              <th data-field="equipo" aria-sort="none" tabindex="0">Equipo</th>
+              <th data-field="leads" aria-sort="none" tabindex="0">Leads nuevos llamados primero</th>
+              <th data-field="t0" aria-sort="none" tabindex="0">Menos de 1 hora</th>
+              <th data-field="t1" aria-sort="none" tabindex="0">1 a 4 horas</th>
+              <th data-field="t2" aria-sort="none" tabindex="0">4 a 24 horas</th>
+              <th data-field="t3" aria-sort="none" tabindex="0">1 a 3 días</th>
+              <th data-field="t4" aria-sort="none" tabindex="0">Más de 3 días</th>
+            </tr></thead>
+            <tbody data-draw="t_crm_velocidad_asesoras"></tbody>
+          </table>
+        </div>
+        <p class="cap">Resaltadas: "menos de 1 hora" por debajo del promedio, y "1 a 3 días" o "más de 3 días" por encima. Si un lead lo llamaron varias asesoras, cuenta solo para la que llamó primero.</p>
+      </div>
     </div>
   </section>
 
@@ -722,10 +759,10 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="datos.js?v=14"></script>
-<script src="crm.js?v=14"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=14" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=14"></script>
-<script src="crm_panel.js?v=14"></script>
+<script src="datos.js?v=16"></script>
+<script src="crm.js?v=16"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=16" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=16"></script>
+<script src="crm_panel.js?v=16"></script>
 </body>
 </html>

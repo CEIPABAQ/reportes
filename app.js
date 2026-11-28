@@ -542,11 +542,12 @@ function cuerpo(tb, id, cols) {
   const conProm = filas.length > 1;
   filas.forEach(r => {
     const tr = document.createElement('tr');
-    cols.forEach(([k, f, cls], i) => {
+    cols.forEach(([k, f, cls, sentido], i) => {
       const td = document.createElement('td'); const c = typeof cls === 'function' ? cls(r[k]) : cls; if (c) td.className = c;
       if (etiquetas[i]) td.dataset.label = etiquetas[i];
       const num = document.createElement('span'); num.className = 'num'; num.textContent = r[k] == null ? '—' : f(r[k]); td.appendChild(num);
-      if (conProm && typeof r[k] === 'number' && prom[i] != null && r[k] < prom[i] - 1e-9) td.classList.add('bajo');
+      if (conProm && sentido !== 'no' && typeof r[k] === 'number' && prom[i] != null &&
+          (sentido === 'menos' ? r[k] > prom[i] + 1e-9 : r[k] < prom[i] - 1e-9)) td.classList.add('bajo');
       if (i > 0 && window.crmMarcarClic) crmMarcarClic(td, r, k);  // pestañas CRM: la cifra abre la lista de leads
       tr.appendChild(td);
     });

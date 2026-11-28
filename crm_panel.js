@@ -77,7 +77,7 @@ const privado = id => {
 const conFilas = (obj, rows, base = 'llamadas') => { Object.defineProperty(obj, '_rows', {value: rows, enumerable: false}); Object.defineProperty(obj, '_base', {value: base, enumerable: false}); return obj; };
 
 /* ======== Filtros ======== */
-const enFiltroLead = (r, p) => (!p.crm_tipo || r.tipo === p.crm_tipo) && (!p.crm_canal || r.canal === p.crm_canal);
+const enFiltroLead = (r, p) => (!p.crm_tipo || r.tipo === p.crm_tipo) && (!p.crm_canal || lista(p.crm_canal).includes(r.canal));
 dash.calc('crm_todas', {
   inputs: [], title: 'Llamadas salientes cruzadas con el CRM, con los filtros de fecha, equipo y asesora',
   fn: () => {
@@ -266,6 +266,44 @@ dash.calc('crm_velocidad', {
     }).filter(r => r.leads > 0);
   }
 });
+// Quién hizo la primera llamada a cada lead nuevo y en qué franja de tiempo desde su creación
+dash.calc('crm_velocidad_asesoras_todas', {
+  inputs: ['crm_filtro'], title: 'Primera llamada a leads nuevos por asesora (todas)',
+  fn: f => {
+    const T = (window.CRM || {}).tramos || [];
+    return [...agrupar(f.filter(r => r.tramo >= 0), 'asesora')].map(([asesora, rs]) => {
+      const n = rs.reduce((s, r) => s + r.llamadas, 0), o = {asesora, equipo: rs[0].equipo, leads: n};
+      T.forEach((t, i) => { const c = rs.filter(r => r.tramo === i).reduce((s, r) => s + r.llamadas, 0); o['t' + i] = n ? c / n : null; });
+      return conFilas(o, rs);
+    }).sort((a, b) => b.leads - a.leads);
+  }
+});
+// La tabla muestra solo las asesoras que no se ocultaron en su selector
+dash.calc('crm_velocidad_asesoras', {
+  inputs: ['crm_velocidad_asesoras_todas'], title: 'Primera llamada a leads nuevos por asesora',
+  fn: t => { const ocultas = lista(dash.params().crm_vel_ocultas); return t.filter(r => !ocultas.includes(r.asesora)); }
+});
+dash.draw('crm_vel_opciones', cont => {
+  const g = dash.data('crm_velocidad_asesoras_todas'), ocultas = lista(dash.params().crm_vel_ocultas);
+  cont.replaceChildren();
+  if (g.status !== 'ok') return;
+  g.data.slice().sort((a, b) => a.asesora.localeCompare(b.asesora, 'es'))
+    .forEach(r => cont.appendChild(opcion(r.asesora, r.asesora, `${n0(r.leads)} ${r.leads === 1 ? "lead" : "leads"}`, !ocultas.includes(r.asesora))));
+  cont.onchange = () => {
+    const v = [...cont.querySelectorAll('input:not(:checked)')].map(i => i.value);
+    dash.setParams({crm_vel_ocultas: v.length ? v : null});
+  };
+});
+dash.draw('crm_vel_label', el => {
+  const g = dash.data('crm_velocidad_asesoras_todas'); if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const total = g.data.length, ocultas = lista(dash.params().crm_vel_ocultas).filter(a => g.data.some(r => r.asesora === a)).length;
+  el.textContent = !ocultas ? 'Todas las asesoras' : `${total - ocultas} de ${total} asesoras`;
+});
+document.querySelectorAll('[data-vel-todas]').forEach(b => b.addEventListener('click', () => dash.setParams({crm_vel_ocultas: null})));
+document.querySelectorAll('[data-vel-ninguna]').forEach(b => b.addEventListener('click', () => {
+  const g = dash.data('crm_velocidad_asesoras_todas');
+  if (g.status === 'ok') dash.setParams({crm_vel_ocultas: g.data.map(r => r.asesora)});
+}));
 dash.calc('crm_canal_rinde', {
   inputs: ['crm_filtro'], title: 'Rendimiento por canal',
   fn: f => crmPor(enCrm(f), 'canal').filter(r => r.numeros >= 30).sort((a, b) => (b.pct_leads_efec || 0) - (a.pct_leads_efec || 0))
@@ -276,6 +314,8 @@ dash.draw('t_crm_tipos', tb => cuerpo(tb, 'crm_tipos', [['tipo', S], ['numeros',
 dash.draw('t_crm_etapas', tb => { cuerpo(tb, 'crm_etapas', [['etapa', S], ['numeros', n0], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]); recortar(tb, 8); });
 dash.draw('t_crm_activadores', tb => cuerpoGrupos(tb, 'crm_activador_grupos', [['activador', S], ['numeros', n0], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc], ['pct_propias', pc]], 'hijos', 8));
 dash.draw('t_crm_velocidad', tb => cuerpo(tb, 'crm_velocidad', [['tramo', S], ['leads', n0], ['pct_leads', pc], ['pct_conect', pc], ['pct_efec', pc]]));
+dash.draw('t_crm_velocidad_asesoras', tb => cuerpo(tb, 'crm_velocidad_asesoras', [['asesora', S], ['equipo', S, 'eq'], ['leads', n0, '', 'no'],
+  ['t0', pc], ['t1', pc, '', 'no'], ['t2', pc, '', 'no'], ['t3', pc, '', 'menos'], ['t4', pc, '', 'menos']]));
 dash.draw('t_crm_canal_rinde', tb => cuerpo(tb, 'crm_canal_rinde', [['canal', S], ['numeros', n0], ['por_lead', n1], ['pct_conect', pc], ['pct_leads_efec', pc]]));
 
 /* Gráficos: las 8 categorías con más llamadas y el resto agrupado */
@@ -471,15 +511,19 @@ dash.draw('crm_saturados_nota', el => {
 
 /* ======== Filtros propios de las pestañas CRM: tipo de lead y canal ======== */
 document.querySelectorAll('#seg-tipo button').forEach(b => b.addEventListener('click', () => dash.setParams({crm_tipo: b.dataset.tipo || null})));
-document.querySelectorAll('#sel-canal').forEach(s => s.addEventListener('change', () => dash.setParams({crm_canal: s.value || null})));
-dash.draw('crm_canal_opciones', sel => {
-  const P = crmPipe(), actual = dash.params().crm_canal || '';
+// Canal: se pueden marcar varios; sin ninguno marcado cuentan todos
+dash.draw('crm_canal_opciones', cont => {
+  const P = crmPipe(), sel = lista(dash.params().crm_canal);
   const cuenta = new Map();
   for (const n of crmNegocios()) if (n.pipeline === P) cuenta.set(n.canal, (cuenta.get(n.canal) || 0) + 1);
-  const ops = [...cuenta].sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  if (actual && !ops.includes(actual)) ops.unshift(actual);
-  sel.replaceChildren(new Option('Todos los canales', ''), ...ops.map(c => new Option(c, c)));
-  sel.value = actual;
+  const ops = [...cuenta].sort((a, b) => b[1] - a[1]);
+  sel.filter(c => !cuenta.has(c)).forEach(c => ops.unshift([c, 0]));
+  cont.replaceChildren(...ops.map(([c, k]) => opcion(c, c, `${n0(k)} ${k === 1 ? "lead" : "leads"}`, sel.includes(c))));
+  cont.onchange = () => { const v = [...cont.querySelectorAll('input:checked')].map(i => i.value); dash.setParams({crm_canal: v.length ? v : null}); };
+});
+dash.draw('crm_canal_label', el => {
+  const v = lista(dash.params().crm_canal);
+  el.textContent = !v.length ? 'Todos los canales' : v.length <= 2 ? v.join(' y ') : `${v.length} canales`;
 });
 
 /* ======== Lista de leads detrás de una cifra y ficha de cada lead ======== */
@@ -496,6 +540,9 @@ const CLIC = {
   propias: {f: l => l.propias > 0, t: 'llamados por su propietaria'}, pct_propias: {f: l => l.propias > 0, t: 'llamados por su propietaria'},
   ajenas: {f: l => l.ajenas > 0, t: 'de otra propietaria'}, sin_dueno: {f: l => l.sin_dueno > 0, t: 'sin propietario'}, duenas: {},
   llamados: {f: l => l.llamado, t: 'con al menos una llamada'}, pct_llamados: {f: l => l.llamado, t: 'con al menos una llamada'},
+  t0: {f: l => l.tramo === 0, t: 'primera llamada en menos de 1 hora'}, t1: {f: l => l.tramo === 1, t: 'primera llamada entre 1 y 4 horas'},
+  t2: {f: l => l.tramo === 2, t: 'primera llamada entre 4 y 24 horas'}, t3: {f: l => l.tramo === 3, t: 'primera llamada entre 1 y 3 días'},
+  t4: {f: l => l.tramo === 4, t: 'primera llamada después de 3 días'},
   pendientes: {f: l => !l.llamado && l.abierto, t: 'pendientes sin llamar'}, viejos: {f: l => !l.llamado && l.abierto && esViejo(l.n), t: 'pendientes de más de 3 días'}
 };
 function leadsDeFila(fila) {
@@ -508,7 +555,7 @@ function leadsDeFila(fila) {
     for (const r of rows) {
       if (r.neg < 0) continue;
       if (!m.has(r.neg)) m.set(r.neg, {n: N[r.neg], llamadas: 0, conect: 0, efec: 0, propias: 0, ajenas: 0, sin_dueno: 0});
-      const l = m.get(r.neg); l.llamadas += r.llamadas;
+      const l = m.get(r.neg); l.llamadas += r.llamadas; if (r.tramo >= 0) l.tramo = r.tramo;
       if (r.clase > 0) l.conect += r.llamadas; if (r.clase === 2) l.efec += r.llamadas;
       if (r.propia === 1) l.propias += r.llamadas; else if (r.propia === 0) l.ajenas += r.llamadas; else if (r.propia === 2) l.sin_dueno += r.llamadas;
     }
