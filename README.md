@@ -35,7 +35,7 @@ Importante: con GitHub Pages gratuito, la página es pública para cualquiera qu
    python actualizar_datos.py dia_26.xlsx
    ```
 
-3. Se generan `datos.js` y `crm.js` nuevos con todo el historial. Súbelos a GitHub reemplazando los anteriores. La página se actualiza sola en un par de minutos.
+3. Se generan `datos.js` y `crm.js` nuevos con todo el historial, y `index.html` queda apuntando a esa versión. Sube los tres a GitHub reemplazando los anteriores. La página se actualiza sola en un par de minutos.
 
 El cruce con el CRM usa la skill `crm-ceipa` de este computador, con tu código de acceso. Cada día solo consulta los negocios de HubSpot que cambiaron desde la última vez, así que siempre muestra el estado más reciente de cada negocio, también para llamadas de días pasados. Si el CRM no responde (por ejemplo, porque la red cambió de IP), `datos.js` se actualiza igual y `crm.js` queda como estaba. Para refrescar solo el CRM, sin Excel nuevo, corre `python actualizar_datos.py`; para saltarte el CRM, agrega `--sin-crm`.
 
@@ -66,7 +66,7 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 - **Resultado de las llamadas:** de los leads llamados en el periodo, cuántos tienen hoy en HubSpot fecha de contactado, de cita, de inscripción o de matrícula (NE). Se puede ver por asesora, canal, activador, programa académico o campaña UTM (solo canal Internet).
 - **Leads que nadie ha llamado:** todos los leads de los dos pipelines creados desde el 13 de octubre, filtrados por fecha de creación; "pendiente" es un lead en etapa abierta (no Anulado, Desertado, Matriculado, Facturado, Inscrito, Otro Periodo ni Devolución) sin ninguna llamada en Aircall. Los filtros de equipo y asesora se aplican a la propietaria.
 - **Leads intentados demasiado:** leads con 4, 6, 8 o 10 llamadas o más en el periodo y ninguna conectada, por propietaria y etapa.
-- **Caché:** `index.html` carga los archivos con `?v=N`; si cambias `app.js`, `crm_panel.js` o `styles.css`, sube ese número para que los navegadores no usen la versión vieja.
+- **Caché:** `index.html` carga los archivos con `?v=N`; si cambias `app.js`, `crm_panel.js` o `styles.css`, sube ese número para que los navegadores no usen la versión vieja. `actualizar_datos.py` le pone sola a `datos.js` y `crm.js` la fecha y hora de cada actualización, así que hay que subir también `index.html` junto con los datos.
 
 ## Probarlo en tu computador
 

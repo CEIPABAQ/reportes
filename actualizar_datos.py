@@ -114,7 +114,23 @@ def main(paths, out, con_crm=True):
           f'({repetidas} repetidas quitadas, {excluidas} de personas excluidas) -> {out}')
     if con_crm:
         cruzar_crm(datos, df)
+    sellar_index()
     return datos, df
+
+
+def sellar_index():
+    """Pone en index.html una versión nueva para datos.js y crm.js, así ningún navegador muestra los datos viejos."""
+    import re, time
+    ruta = os.path.join(CARPETA, 'index.html')
+    if not os.path.exists(ruta):
+        return
+    with open(ruta, encoding='utf-8') as fh:
+        html = fh.read()
+    sello = time.strftime('%Y%m%d%H%M')
+    nuevo = re.sub(r'src="(datos|crm)\.js(\?v=[^"]*)?"', lambda m: f'src="{m.group(1)}.js?v={sello}"', html)
+    if nuevo != html:
+        with open(ruta, 'w', encoding='utf-8') as fh:
+            fh.write(nuevo)
 
 
 if __name__ == '__main__':
