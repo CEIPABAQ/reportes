@@ -247,3 +247,4 @@ html,body,.pa-fondo{overflow-x:hidden}
 .pa .tabs button{padding:10px 9px}
 .pa .f-tabla td a{color:var(--color-fg);text-decoration:underline;text-underline-offset:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pa tr.prom.tot+tr.prom td{border-top:1px solid var(--color-border-line)}
+.pa .f-orden{flex:0 1 auto;max-width:100%;padding-right:28px}

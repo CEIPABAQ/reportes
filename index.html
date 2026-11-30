@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <div class="pa-fondo">
@@ -730,12 +730,23 @@
     </div>
     <div class="f-herr">
       <input type="search" class="btn f-buscar" placeholder="Buscar por nombre, cédula, celular, programa o ID del negocio" aria-label="Buscar lead">
+      <select class="btn f-orden" aria-label="Ordenar la lista">
+        <option value="">Ordenar: más llamadas primero</option>
+        <option value="nombre:asc">Nombre del negocio (A–Z)</option>
+        <option value="nombre:desc">Nombre del negocio (Z–A)</option>
+        <option value="id:desc">ID del negocio (más reciente)</option>
+        <option value="id:asc">ID del negocio (más antiguo)</option>
+        <option value="etapa:asc">Etapa (A–Z)</option>
+        <option value="canal:asc">Canal (A–Z)</option>
+        <option value="dueno:asc">Propietaria (A–Z)</option>
+        <option value="llamadas:asc">Menos llamadas primero</option>
+      </select>
       <button type="button" class="btn f-csv">Descargar CSV</button>
     </div>
     <div class="f-chips seg" role="group" aria-label="Filtrar la lista"></div>
     <div class="tw f-tabla">
       <table class="ancha">
-        <thead><tr><th>Nombre del negocio</th><th>ID del negocio</th><th>Etapa hoy</th><th>Canal</th><th>Propietaria</th><th>Llamadas</th></tr></thead>
+        <thead><tr><th data-orden="nombre" aria-sort="none" tabindex="0">Nombre del negocio</th><th data-orden="id" aria-sort="none" tabindex="0">ID del negocio</th><th data-orden="etapa" aria-sort="none" tabindex="0">Etapa hoy</th><th data-orden="canal" aria-sort="none" tabindex="0">Canal</th><th data-orden="dueno" aria-sort="none" tabindex="0">Propietaria</th><th data-orden="llamadas" aria-sort="none" tabindex="0">Llamadas</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -761,8 +772,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="datos.js?v=202611300824"></script>
 <script src="crm.js?v=202611300824"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=17" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=17"></script>
-<script src="crm_panel.js?v=17"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=18" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=18"></script>
+<script src="crm_panel.js?v=18"></script>
 </body>
 </html>

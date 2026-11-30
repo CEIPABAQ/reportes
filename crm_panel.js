@@ -595,9 +595,45 @@ function textoBusqueda(l) {
   const p = privado(l.n.id) || {};
   return [l.n.id, l.n.programa, l.n.etapa, l.n.canal, l.n.dueno, l.n.activador, p.nombre, p.cedula, p.telefono, p.correo].join(' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
+// Orden de la lista de leads: clic en un encabezado (se mantiene al abrir otra lista)
+let ordenLista = null;  // {k, dir}
+const CLAVE_LISTA = {
+  nombre: l => ((privado(l.n.id) || {}).negocio || '').toLowerCase(), id: l => Number(l.n.id) || 0,
+  etapa: l => l.n.etapa || '', canal: l => l.n.canal || '', dueno: l => l.n.dueno || '',
+  llamadas: l => lista_ && lista_.base === 'leads' ? (l.llamado ? 1 : 0) : (l.llamadas || 0)
+};
+function ordenarLista(arr) {
+  if (!ordenLista) return arr;
+  const f = CLAVE_LISTA[ordenLista.k], s = ordenLista.dir === 'desc' ? -1 : 1;
+  return arr.slice().sort((a, b) => {
+    const x = f(a), y = f(b);
+    const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'es', {numeric: true});
+    return c * s;
+  });
+}
+// Encabezados (pantalla ancha) y lista "Ordenar" (sirve también en celular) quedan sincronizados
+function aplicarOrdenLista(o) {
+  ordenLista = o;
+  document.querySelectorAll('#ficha th[data-orden]').forEach(th => th.setAttribute('aria-sort', o && th.dataset.orden === o.k ? (o.dir === 'desc' ? 'descending' : 'ascending') : 'none'));
+  const sel = document.querySelector('#ficha .f-orden');
+  if (sel) { const v = o ? `${o.k}:${o.dir}` : ''; sel.value = [...sel.options].some(op => op.value === v) ? v : ''; }
+  if (lista_) { lista_.mostrar = 50; dibujarLista(); }
+}
+document.querySelectorAll('#ficha .f-orden').forEach(sel => sel.addEventListener('change', () => {
+  const [k, dir] = sel.value.split(':'); aplicarOrdenLista(sel.value ? {k, dir} : null);
+}));
+document.querySelectorAll('#ficha th[data-orden]').forEach(th => {
+  const ordenar = () => {
+    const k = th.dataset.orden, texto = !['id', 'llamadas'].includes(k);
+    const dir = ordenLista && ordenLista.k === k ? (ordenLista.dir === 'desc' ? 'asc' : 'desc') : (texto ? 'asc' : 'desc');
+    aplicarOrdenLista({k, dir});
+  };
+  th.addEventListener('click', ordenar);
+  th.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ordenar(); } });
+});
 function leadsVisibles() {
   const f = lista_.filtro, q = f.q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  return lista_.leads.filter(l => (!f.tipo || l.n.tipo === f.tipo) && (!f.etapa || l.n.etapa === f.etapa) && (!q || textoBusqueda(l).includes(q)));
+  return ordenarLista(lista_.leads.filter(l => (!f.tipo || l.n.tipo === f.tipo) && (!f.etapa || l.n.etapa === f.etapa) && (!q || textoBusqueda(l).includes(q))));
 }
 function el(tag, props = {}, ...hijos) {
   const e = document.createElement(tag);
