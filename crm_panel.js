@@ -67,6 +67,9 @@ function llamadasDe(neg) {
   if (!crmPorNeg) { crmPorNeg = new Map(); for (const r of crmCargar()) if (r.neg >= 0) { if (!crmPorNeg.has(r.neg)) crmPorNeg.set(r.neg, []); crmPorNeg.get(r.neg).push(r); } }
   return (crmPorNeg.get(neg) || []).slice().sort((a, b) => (a.fecha + String(a.hora).padStart(2, '0')).localeCompare(b.fecha + String(b.hora).padStart(2, '0')));
 }
+// Enlace al negocio en HubSpot (cuenta de CEIPA)
+const enlaceHubspot = id => `https://app.hubspot.com/contacts/${(window.CRM || {}).portal || '7734710'}/record/0-3/${id}`;
+
 // Datos personales: solo si crm_privado.js está en este computador
 const privado = id => {
   const P = window.CRM_PRIVADO; if (!P || !P.fichas[id]) return null;
@@ -108,7 +111,7 @@ function medirCrm(rows) {
   const div = (a, b) => b ? a / b : null;
   return {llamadas, conectadas, efectivas, numeros: nums.size, propias, ajenas, sin_dueno,
     pct_conect: div(conectadas, llamadas), pct_efec: div(efectivas, llamadas),
-    pct_propias: div(propias, propias + ajenas + sin_dueno), por_lead: div(llamadas, nums.size), pct_leads_efec: div(numsEfec.size, nums.size)};
+    pct_propias: div(propias, propias + ajenas + sin_dueno), por_lead: div(llamadas, nums.size), pct_leads_efec: div(numsEfec.size, nums.size), leads_efec: numsEfec.size};
 }
 const enCrm = rows => rows.filter(r => r.neg >= 0);
 const medirCon = (rs, base) => conFilas(medirCrm(rs), rs, base);
@@ -191,7 +194,7 @@ function cuerpoGrupos(tb, id, cols, hijoKey, limite, etiqueta = ['actividad', 'a
   });
   const tabla = tb.closest('table');
   const etiquetas = [...tabla.querySelectorAll('thead th')].map(th => th.textContent.trim());
-  const prom = cols.map(([k]) => { const vs = filas.map(r => r[k]).filter(v => typeof v === 'number' && isFinite(v)); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null; });
+  const res = resumenTabla(filas, cols), prom = res.prom;
   const conProm = filas.length > 1;
   const verTodo = abierto.has('__todas__');
   const visibles = limite && !verTodo ? filas.slice(0, limite) : filas;
@@ -233,11 +236,7 @@ function cuerpoGrupos(tb, id, cols, hijoKey, limite, etiqueta = ['actividad', 'a
     b.onclick = () => { verTodo ? abierto.delete('__todas__') : abierto.add('__todas__'); dash.draw(nombre); };
     td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
   }
-  if (conProm) {
-    const tr = document.createElement('tr'); tr.className = 'prom';
-    cols.forEach(([k, f], i) => celda(tr, i, document.createTextNode(i === 0 ? 'Promedio' : prom[i] == null ? '' : (f === n0 ? nf1.format(prom[i]) : f(prom[i])))));
-    tb.appendChild(tr);
-  }
+  if (conProm) filasResumen(tb, cols, etiquetas, res);
 }
 /* Tablas largas sin grupos: muestra las primeras filas y un botón para ver el resto */
 function recortar(tb, limite) {
@@ -262,7 +261,7 @@ dash.calc('crm_velocidad', {
     return T.map((t, i) => {
       const rs = v.filter(r => r.tramo === i), m = medirCrm(rs);
       // la primera llamada de cada lead: la tabla cuenta leads y cómo les fue en esa llamada
-      return conFilas({tramo: t, leads: m.llamadas, pct_leads: total ? m.llamadas / total : null, pct_conect: m.pct_conect, pct_efec: m.pct_efec}, rs);
+      return conFilas({tramo: t, leads: m.llamadas, pct_leads: total ? m.llamadas / total : null, pct_conect: m.pct_conect, pct_efec: m.pct_efec, conectadas: m.conectadas, efectivas: m.efectivas}, rs);
     }).filter(r => r.leads > 0);
   }
 });
@@ -407,7 +406,7 @@ function medirResultado(rows) {
     if (l.hitos & 8) matriculados++;
   }
   const n = leads.size, div = (a, b) => b ? a / b : null;
-  return {leads: n, llamadas, pct_conect: div(conectadas, llamadas), pct_leads_efec: div(efec.size, n),
+  return {leads: n, llamadas, conectadas, leads_efec: efec.size, pct_conect: div(conectadas, llamadas), pct_leads_efec: div(efec.size, n),
     contactados, pct_contactados: div(contactados, n), citas, pct_citas: div(citas, n), inscritos, pct_inscritos: div(inscritos, n),
     matriculados, llamadas_por_cita: div(llamadas, citas)};
 }
@@ -629,15 +628,14 @@ function dibujarLista() {
   const tb = dlg.querySelector('tbody'); tb.replaceChildren();
   vis.slice(0, L.mostrar).forEach(l => {
     const n = l.n, p = privado(n.id), abierto = L.abierto.has(n.k);
-    const nombre = p && p.nombre ? p.nombre : `Negocio ${n.id}`;
-    const sub = p ? [p.cedula ? `CC ${p.cedula}` : null, p.telefono || null].filter(Boolean).join(' · ') : (n.tipo || '');
+    const nombre = p && p.negocio ? p.negocio : 'Nombre privado';  // el nombre del negocio trae el del cliente: solo en este computador
     const llam = L.base === 'leads' ? (l.llamado ? 'Llamado' : 'Sin llamar')
-      : L.base === 'sat' ? `${n0(l.llamadas)} sin conectar` : `${n0(l.llamadas)} · ${n0(l.conect)} conect.`;
+      : L.base === 'sat' ? `${n0(l.llamadas)} sin conectar` : `${n0(l.llamadas)} · ${n0(l.conect)} autom.`;
     const btn = el('button', {type: 'button', class: 'expandir', 'aria-expanded': abierto ? 'true' : 'false',
       onclick: () => { abierto ? L.abierto.delete(n.k) : L.abierto.add(n.k); dibujarLista(); }}, `${abierto ? '▾' : '▸'} ${nombre}`);
     tb.appendChild(el('tr', {class: abierto ? 'abierta' : ''},
-      el('td', {'data-label': 'Lead'}, btn, el('small', {text: sub})),
-      el('td', {'data-label': 'Programa', text: n.programa || '—'}),
+      el('td', {'data-label': 'Nombre del negocio'}, btn),
+      el('td', {'data-label': 'ID del negocio'}, el('a', {href: enlaceHubspot(n.id), target: '_blank', rel: 'noopener', title: 'Abrir el negocio en HubSpot', text: n.id})),
       el('td', {'data-label': 'Etapa', text: n.etapa || '—'}),
       el('td', {'data-label': 'Canal', text: n.canal || '—'}),
       el('td', {'data-label': 'Propietaria', text: n.dueno || '—'}),
@@ -674,7 +672,7 @@ function fichaLead(n, p) {
   if (p) caja.appendChild(el('div', {class: 'f-bloque f-ancho'}, el('h4', {text: 'Observaciones en HubSpot'}),
     el('p', {class: 'f-obs', text: p.observaciones || 'Sin observaciones.'})));
   const acc = el('div', {class: 'f-acciones'});
-  if (C.portal) acc.appendChild(el('a', {href: `https://app.hubspot.com/contacts/${C.portal}/record/0-3/${n.id}`, target: '_blank', rel: 'noopener', text: 'Abrir en HubSpot ↗'}));
+  acc.appendChild(el('a', {href: enlaceHubspot(n.id), target: '_blank', rel: 'noopener', text: 'Abrir en HubSpot ↗'}));
   acc.appendChild(el('button', {type: 'button', class: 'ver-mas', onclick: ev => { copiar(n.id); ev.target.textContent = 'ID copiado'; }, text: 'Copiar ID del negocio'}));
   caja.appendChild(acc);
   return caja;

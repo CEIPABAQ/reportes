@@ -523,6 +523,67 @@ document.querySelectorAll('.pa table').forEach(tabla => {
 document.querySelectorAll('[data-resalte]').forEach(cb => cb.addEventListener('change', () => {
   const sec = cb.closest('section.tab'); if (sec) sec.classList.toggle('sin-resalte', !cb.checked);
 }));
+// Total y promedio de las filas de una tabla (con los filtros que estén puestos).
+// Cantidades: el total es la suma y el promedio, total / filas. Porcentajes y razones: se recalculan con
+// los totales (p. ej. eficiencia = efectivas / llamadas), así el promedio también sale del total.
+const TOTAL_ESPECIAL = {
+  pct_leads: filas => filas.reduce((s, r) => s + (r.pct_leads || 0), 0),
+  t0: filas => ponderado(filas, 't0', 'leads'), t1: filas => ponderado(filas, 't1', 'leads'), t2: filas => ponderado(filas, 't2', 'leads'),
+  t3: filas => ponderado(filas, 't3', 'leads'), t4: filas => ponderado(filas, 't4', 'leads')
+};
+function ponderado(filas, k, w) {
+  let a = 0, b = 0; for (const r of filas) if (typeof r[k] === 'number' && typeof r[w] === 'number') { a += r[k] * r[w]; b += r[w]; }
+  return b ? a / b : null;
+}
+// Busca qué dos columnas de la fila forman una razón (num / den) para recalcularla sobre los totales
+function razonDe(filas, k) {
+  const conDato = filas.filter(r => typeof r[k] === 'number' && isFinite(r[k]));
+  if (!conDato.length) return null;
+  const numericas = Object.keys(filas[0]).filter(c => c !== k && filas.every(r => typeof r[c] === 'number' && isFinite(r[c])));
+  for (const den of numericas) for (const num of numericas) {
+    if (num === den) continue;
+    if (conDato.every(r => r[den] > 0 && Math.abs(r[num] / r[den] - r[k]) < 1e-9) &&
+        filas.every(r => (typeof r[k] === 'number') === (r[den] > 0))) {
+      const sd = filas.reduce((s, r) => s + r[den], 0);
+      return sd ? filas.reduce((s, r) => s + r[num], 0) / sd : null;
+    }
+  }
+  return null;
+}
+function resumenTabla(filas, cols) {
+  const n = filas.length;
+  const total = cols.map(([k, f], i) => {
+    if (i === 0 || /^cambio/.test(k)) return null;
+    const vs = filas.map(r => r[k]);
+    if (!vs.some(v => typeof v === 'number')) return null;
+    if (TOTAL_ESPECIAL[k]) return TOTAL_ESPECIAL[k](filas);
+    if (f === n0) return vs.reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0);
+    return razonDe(filas, k);
+  });
+  const prom = cols.map(([k, f], i) => {
+    if (i === 0) return null;
+    if (f === n0 && total[i] != null) return n ? total[i] / n : null;
+    if (total[i] != null && k !== 'pct_leads') return total[i];
+    const vs = filas.map(r => r[k]).filter(v => typeof v === 'number' && isFinite(v));
+    return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
+  });
+  return {total, prom};
+}
+// Filas "Total" y "Promedio" al final de una tabla
+function filasResumen(tb, cols, etiquetas, res) {
+  [['Total', res.total, 'prom tot'], ['Promedio', res.prom, 'prom']].forEach(([nombre, vals, clase]) => {
+    const tr = document.createElement('tr'); tr.className = clase;
+    cols.forEach(([k, f, cls], i) => {
+      const td = document.createElement('td'); if (etiquetas[i]) td.dataset.label = etiquetas[i];
+      const v = vals[i];
+      if (i === 0) td.textContent = nombre;
+      else if (v == null) td.textContent = '';
+      else { td.textContent = f === n0 && nombre === 'Promedio' ? nf1.format(v) : f(v); const c = typeof cls === 'function' ? cls(v) : ''; if (c) td.className = c; }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
 function cuerpo(tb, id, cols) {
   const g = dash.data(id);
   tb.replaceChildren();
@@ -537,8 +598,7 @@ function cuerpo(tb, id, cols) {
   });
   const tabla = tb.closest('table');
   const etiquetas = tabla ? [...tabla.querySelectorAll('thead th')].map(th => th.textContent.trim()) : [];
-  // Promedio de lo que se ve: media simple de cada columna numérica
-  const prom = cols.map(([k]) => { const vs = filas.map(r => r[k]).filter(v => typeof v === 'number' && isFinite(v)); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null; });
+  const res = resumenTabla(filas, cols), prom = res.prom;
   const conProm = filas.length > 1;
   filas.forEach(r => {
     const tr = document.createElement('tr');
@@ -553,17 +613,7 @@ function cuerpo(tb, id, cols) {
     });
     tb.appendChild(tr);
   });
-  if (conProm) {
-    const tr = document.createElement('tr'); tr.className = 'prom';
-    cols.forEach(([k, f, cls], i) => {
-      const td = document.createElement('td'); if (etiquetas[i]) td.dataset.label = etiquetas[i];
-      if (i === 0) td.textContent = 'Promedio';
-      else if (prom[i] == null) { td.textContent = ''; }
-      else { td.textContent = f === n0 ? nf1.format(prom[i]) : f(prom[i]); const c = typeof cls === 'function' ? cls(prom[i]) : ''; if (c) td.className = c; }
-      tr.appendChild(td);
-    });
-    tb.appendChild(tr);
-  }
+  if (conProm) filasResumen(tb, cols, etiquetas, res);
 }
 const S = String;
 dash.draw('t_equipos', tb => cuerpo(tb, 'equipos_s', [['equipo', S], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]));
@@ -605,7 +655,7 @@ dash.draw('ch_semanal', el => {
   el.replaceChildren();
   const A = PAL.acc, B = PAL.acc2;
   const gb = dash.data('base_cmp'); const sel = gb.status === 'ok' ? semanasElegidas(gb.data) : {};
-  leyenda(el, [{name: '% conectadas', color: B}, {name: '% efectivas totales', color: A}]);
+  leyenda(el, [{name: '% automáticas', color: B}, {name: 'Eficiencia', color: A}]);
   const w = Math.max(el.clientWidth, 280), h = 240;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).style('display', 'block').attr('role', 'img').attr('aria-label', 'Porcentaje de conectadas y de efectivas por semana');
   const y = d3.scaleLinear().domain([0, d3.max(rows, r => Math.max(r.pct_conect || 0, r.pct_efec || 0)) || 0.1]).nice(4);
@@ -626,7 +676,7 @@ dash.draw('ch_semanal', el => {
   rows.forEach(r => svg.append('text').attr('x', cx(r.semana)).attr('y', h - m.b + 17).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').style('font-size', '11px').text('S' + r.semana.split(' ')[1]));
   const tip = mkTip(el);
   rows.forEach(r => svg.append('rect').attr('x', x(r.semana)).attr('y', m.t).attr('width', x.bandwidth()).attr('height', h - m.b - m.t).style('fill', 'transparent')
-    .on('mousemove', ev => tip.show([`${r.semana} · ${r.fechas}`, `${n0(r.llamadas)} llamadas`, `Conectadas: ${pc(r.pct_conect)}`, `% efectivas totales: ${pc(r.pct_efec)}`], ev)).on('mouseleave', () => tip.hide()));
+    .on('mousemove', ev => tip.show([`${r.semana} · ${r.fechas}`, `${n0(r.llamadas)} llamadas`, `% automáticas: ${pc(r.pct_conect)}`, `Eficiencia: ${pc(r.pct_efec)}`], ev)).on('mouseleave', () => tip.hide()));
 });
 dash.draw('t_intentos', tb => cuerpo(tb, 'intentos_s', [['intento', S], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc], ['primer_contacto', n0]]));
 
@@ -744,7 +794,7 @@ dash.draw('ch_tasas', el => {
   const rows = filasDe('diario_s', el); if (!rows) return;
   el.replaceChildren();
   const A = PAL.acc, B = PAL.acc2;
-  leyenda(el, [{name: '% conectadas', color: B}, {name: '% efectivas totales', color: A}]);
+  leyenda(el, [{name: '% automáticas', color: B}, {name: 'Eficiencia', color: A}]);
   const w = Math.max(el.clientWidth, 280), h = 230;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).style('display', 'block').attr('role', 'img').attr('aria-label', 'Porcentaje de conectadas y de efectivas por día');
   const vmax = d3.max(rows, r => Math.max(r.pct_conect || 0, r.pct_efec || 0)) || 0.1;
@@ -763,17 +813,17 @@ dash.draw('ch_tasas', el => {
   });
   const tip = mkTip(el);
   rows.forEach(r => svg.append('rect').attr('x', x(r.fecha)).attr('y', m.t).attr('width', x.bandwidth()).attr('height', h - m.b - m.t).style('fill', 'transparent')
-    .on('mousemove', ev => tip.show([fLargo(r.fecha), `Conectadas: ${pc(r.pct_conect)}`, `% efectivas totales: ${pc(r.pct_efec)}`], ev)).on('mouseleave', () => tip.hide()));
+    .on('mousemove', ev => tip.show([fLargo(r.fecha), `% automáticas: ${pc(r.pct_conect)}`, `Eficiencia: ${pc(r.pct_efec)}`], ev)).on('mouseleave', () => tip.hide()));
   ejeX(svg, x, dom, m, h, w);
 });
 dash.draw('ch_asesoras', el => {
   const rows = filasDe('asesoras_s', el); if (!rows) return;
   const A = PAL.acc;
   hbars(el, rows.slice().sort((a, b) => b.conectadas - a.conectadas).map(r => ({
-    label: r.asesora, seg: [{v: r.efectivas, color: A, name: 'Efectivas'}, {v: r.conectadas - r.efectivas, color: MUT, name: 'Conectadas no efectivas'}],
-    text: `${n0(r.conectadas)} · ${pc(r.pct_efec)} efectivas totales`,
-    tip: [`${r.equipo}`, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} conectadas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas (${pc(r.pct_efec)} de las llamadas)`]
-  })), {aria: 'Conectadas y efectivas por asesora', legend: [{name: 'Efectivas', color: A}, {name: 'Resto de las conectadas', color: MUT}]});
+    label: r.asesora, seg: [{v: r.efectivas, color: A, name: 'Efectivas'}, {v: r.conectadas - r.efectivas, color: MUT, name: 'Automáticas no efectivas'}],
+    text: `${n0(r.conectadas)} · ${pc(r.pct_efec)} de eficiencia`,
+    tip: [`${r.equipo}`, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} automáticas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas (${pc(r.pct_efec)} de las llamadas)`]
+  })), {aria: 'Automáticas y efectivas por asesora', legend: [{name: 'Efectivas', color: A}, {name: 'Resto de las automáticas', color: MUT}]});
 });
 
 /* ---------- Gráficos: No conectadas y Entrantes ---------- */
@@ -786,7 +836,7 @@ dash.draw('ch_nc', el => {
 dash.draw('ch_entrantes', el => {
   const rows = filasDe('asesoras_e', el); if (!rows) return;
   const A = PAL.acc;
-  hbars(el, rows.map(r => ({label: r.asesora, seg: [{v: r.efectivas, color: A, name: 'Efectivas'}, {v: r.conectadas - r.efectivas, color: MUT, name: 'Conectadas no efectivas'}],
+  hbars(el, rows.map(r => ({label: r.asesora, seg: [{v: r.efectivas, color: A, name: 'Efectivas'}, {v: r.conectadas - r.efectivas, color: MUT, name: 'Automáticas no efectivas'}],
     text: `${n0(r.llamadas)} entrantes`, tip: [`${r.equipo}`, `${n0(r.conectadas)} conectadas`, `${n0(r.efectivas)} efectivas`]})),
     {aria: 'Entrantes por asesora', legend: [{name: 'Efectivas', color: A}, {name: 'Resto de las conectadas', color: MUT}]});
 });
@@ -798,13 +848,13 @@ dash.draw('ch_hora_cont', el => {
   const elegibles = rows.filter(r => r.llamadas >= tot * 0.05);
   const mejor = elegibles.length ? d3.greatest(elegibles, r => r.pct_conect) : null;
   vbars(el, rows.map(r => ({label: r.hora, short: r.hora.slice(0, 2), sub: n0(r.llamadas), v: r.pct_conect || 0, text: pc0(r.pct_conect), color: r === mejor ? A : MUT,
-    tip: [r.hora, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} conectadas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas`]})), {sub: true, aria: 'Porcentaje de conectadas por hora'});
+    tip: [r.hora, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} automáticas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas`]})), {sub: true, aria: 'Porcentaje de conectadas por hora'});
 });
 dash.draw('ch_hora_efec', el => {
   const rows = filasDe('horas_s', el); if (!rows) return;
   const A = PAL.acc;
   vbars(el, rows.map(r => ({label: r.hora, short: r.hora.slice(0, 2), v: r.efectivas, text: n0(r.efectivas), color: A,
-    tip: [r.hora, `${n0(r.efectivas)} efectivas`, `${pc(r.pct_efec)} de las llamadas (% efectivas totales)`]})), {aria: 'Llamadas efectivas por hora'});
+    tip: [r.hora, `${n0(r.efectivas)} efectivas`, `${pc(r.pct_efec)} de las llamadas (eficiencia)`]})), {aria: 'Llamadas efectivas por hora'});
 });
 dash.draw('ch_hora_conect_tot', el => {
   const rows = filasDe('horas_s', el); if (!rows) return;
@@ -856,7 +906,7 @@ dash.draw('ch_mapa', el => {
       const rect = svg.append('rect').attr('x', cx + 1.5).attr('y', cy + 1.5).attr('width', Math.max(0, cw - 3)).attr('height', ch - 3).attr('rx', 4).style('fill', ok ? color(t) : '#f7f2e8');
       svg.append('text').attr('x', cx + cw / 2).attr('y', cy + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('pointer-events', 'none')
         .style('fill', ok && t > 0.55 ? '#fffdf8' : (ok ? '#2b2a33' : '#b3a995')).style('font-size', cw < 46 ? '10px' : '11px').style('font-variant-numeric', 'tabular-nums').text(ok ? fmt(r[k]) : (r ? '·' : ''));
-      if (r) rect.on('mousemove', ev => tip.show([`${DIAS[d]} · ${r.hora}`, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} conectadas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas (% efectivas totales: ${pc(r.pct_efec)})`], ev)).on('mouseleave', () => tip.hide());
+      if (r) rect.on('mousemove', ev => tip.show([`${DIAS[d]} · ${r.hora}`, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} automáticas (${pc(r.pct_conect)})`, `${n0(r.efectivas)} efectivas (eficiencia: ${pc(r.pct_efec)})`], ev)).on('mouseleave', () => tip.hide());
     });
   });
 });
@@ -978,7 +1028,7 @@ dash.draw('ch_intentos', el => {
   const rows = filasDe('intentos_s', el); if (!rows) return;
   const A = PAL.acc;
   vbars(el, rows.map((r, i) => ({label: r.intento, short: i === 4 ? '5.º +' : r.intento.split(' ')[0], sub: n0(r.llamadas), v: r.pct_conect || 0, text: pc0(r.pct_conect), color: i === 0 ? A : MUT,
-    tip: [r.intento, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} conectadas (${pc(r.pct_conect)})`]})), {sub: true, aria: 'Porcentaje de conectadas por intento'});
+    tip: [r.intento, `${n0(r.llamadas)} llamadas`, `${n0(r.conectadas)} automáticas (${pc(r.pct_conect)})`]})), {sub: true, aria: 'Porcentaje de conectadas por intento'});
 });
 dash.draw('ch_primer', el => {
   const rows = filasDe('intentos_s', el); if (!rows) return;

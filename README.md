@@ -47,9 +47,9 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 
 ## Reglas de clasificación
 
-- **Conectada:** Aircall la marca como contestada (`answered = Yes`). Incluye buzón y mensajes de la operadora.
+- **Automática (antes "conectada"):** Aircall la marca como contestada (`answered = Yes`). Incluye buzón y mensajes de la operadora.
 - **Efectiva:** conectada y con cualquier etiqueta que diga "Contactado" (incluye "no puede hablar" y "Mensaje con familiar/conocido"), sin importar la duración.
-- **% conectadas** = conectadas / llamadas. **Efectivas totales** = efectivas / llamadas (siempre sobre todas las llamadas, no sobre las conectadas).
+- **% automáticas** = automáticas / llamadas. **Eficiencia** = efectivas / llamadas (siempre sobre todas las llamadas). Cada tabla termina con una fila **Total** (suma de las filas con los filtros puestos; los porcentajes se recalculan con esos totales) y una fila **Promedio** (total / número de filas).
 - **Semanas:** de lunes a domingo; la semana 1 empieza el 12 de octubre de 2026. **Núcleos:** periodos de dos meses desde el 12 de octubre.
 - **Equipos:** Posgrados son Lina Beleno y Ana Isabel Zambrano Avendano; el resto, Pregrados. Bleidys Torres y Karina Hernandez no se incluyen: están en la lista `EXCLUIR` de `actualizar_datos.py`.
 
@@ -58,7 +58,7 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 - **Cruce:** el número de cada llamada saliente se busca en el celular de los negocios de HubSpot, normalizado a solo dígitos con indicativo, así que coinciden `+57 300 123 4567`, `3001234567`, `573001234567` y otras variantes. Si un número tiene varios negocios, se toma uno de pipeline activo y, entre ellos, el más reciente.
 - **Pipelines:** CRM pregrado muestra Pregrado Barranquilla y CRM posgrado, Especializaciones (lista `CRM_TABS` en `crm_panel.js`). Los números que no están en el CRM se cuentan con el equipo de la pestaña (Pregrados o Posgrados); las llamadas a leads de otros pipelines se cuentan aparte en una nota.
 - **Filtros propios:** tipo de lead (Flow / Stock, propiedad *Tipo de lead* de HubSpot) y canal (se pueden marcar varios canales a la vez). Con cualquiera de los dos activo solo cuentan números que están en el CRM.
-- **Lista de leads:** cada cifra de las tablas abre una ventana con los leads que la forman, con buscador, filtros por tipo y etapa, y descarga en CSV. Cada lead se despliega con su ficha: de dónde viene, quién lo tiene, cómo va (etapa e hitos), todas sus llamadas en Aircall y, solo en el computador con `crm_privado.js`, nombre, cédula, celular, correo y observaciones. Si se llena `HUBSPOT_PORTAL` en `crm_sync.py`, la ficha trae el enlace directo al negocio.
+- **Lista de leads:** cada cifra de las tablas abre una ventana con los leads que la forman, con buscador, filtros por tipo y etapa, y descarga en CSV. Cada lead se despliega con su ficha: de dónde viene, quién lo tiene, cómo va (etapa e hitos), todas sus llamadas en Aircall y, solo en el computador con `crm_privado.js`, nombre, cédula, celular, correo y observaciones. El ID de cada negocio abre su ficha en HubSpot (cuenta 7734710, `HUBSPOT_PORTAL` en `crm_sync.py`).
 - **Actividad de ingreso:** la propiedad *Origen del lead (n)* (Stand, Charla presencial, Ferias, Webinars…); si está vacía y el lead tiene un curso o webinar en *Evento (n)*, cuenta como "Evento".
 - **Estado actual:** pipeline, etapa, canal, activador y propietaria son los de hoy en HubSpot, no los del día de la llamada.
 - **A sus leads:** la asesora que llamó en Aircall es la propietaria del negocio en HubSpot. Los nombres se comparan sin tildes y aceptando palabras de más; las excepciones van en `ALIAS` de `crm_sync.py`.

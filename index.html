@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <div class="pa-fondo">
@@ -94,8 +94,8 @@
     <label class="resalte"><input type="checkbox" checked data-resalte> <i aria-hidden="true"></i> Resaltar cifras por debajo del promedio</label>
     <div class="cards">
       <div class="card"><span class="k">Llamadas</span><span class="v" data-draw="n" data-source="kpi_s" data-field="llamadas" data-row="0">—</span><span class="s">Salientes del periodo</span></div>
-      <div class="card"><span class="k">Conectadas</span><span class="v" data-draw="n" data-source="kpi_s" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="kpi_s" data-field="pct_conect" data-row="0">—</b> de las llamadas</span></div>
-      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="kpi_s" data-field="efectivas" data-row="0">—</span><span class="s">% efectivas totales: <b data-draw="p" data-source="kpi_s" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
+      <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="kpi_s" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="kpi_s" data-field="pct_conect" data-row="0">—</b> de las llamadas</span></div>
+      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="kpi_s" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia: <b data-draw="p" data-source="kpi_s" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
     </div>
 
     <div class="duo">
@@ -116,10 +116,10 @@
           <thead><tr>
             <th data-field="equipo" aria-sort="none" tabindex="0">Equipo</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_equipos"></tbody>
         </table>
@@ -128,7 +128,7 @@
 
     <div id="asesoras">
       <h2>Por asesora</h2>
-      <p class="say">Conectadas de cada asesora; la parte oscura son las efectivas.</p>
+      <p class="say">Automáticas de cada asesora; la parte oscura son las efectivas.</p>
       <div class="chart" data-draw="ch_asesoras" data-source="asesoras_s" role="img" aria-label="Conectadas y efectivas por asesora">—</div>
       <div class="tw" style="margin-top:var(--cds-gap-lg)">
         <table data-source="asesoras_s" data-row-key="asesora">
@@ -136,10 +136,10 @@
             <th data-field="asesora" aria-sort="none" tabindex="0">Asesora</th>
             <th class="eq" data-field="equipo" aria-sort="none" tabindex="0">Equipo</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_asesoras"></tbody>
         </table>
@@ -188,8 +188,8 @@
     <label class="resalte"><input type="checkbox" checked data-resalte> <i aria-hidden="true"></i> Resaltar cifras por debajo del promedio</label>
     <div class="cards">
       <div class="card"><span class="k">Entrantes</span><span class="v" data-draw="n" data-source="kpi_e" data-field="llamadas" data-row="0">—</span><span class="s">Llamadas que entraron</span></div>
-      <div class="card"><span class="k">Conectadas</span><span class="v" data-draw="n" data-source="kpi_e" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="kpi_e" data-field="pct_conect" data-row="0">—</b> de las entrantes</span></div>
-      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="kpi_e" data-field="efectivas" data-row="0">—</span><span class="s">% efectivas totales: <b data-draw="p" data-source="kpi_e" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
+      <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="kpi_e" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="kpi_e" data-field="pct_conect" data-row="0">—</b> de las entrantes</span></div>
+      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="kpi_e" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia: <b data-draw="p" data-source="kpi_e" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
     </div>
     <div id="e-asesoras">
       <h2>Por asesora</h2>
@@ -200,15 +200,15 @@
             <th data-field="asesora" aria-sort="none" tabindex="0">Asesora</th>
             <th class="eq" data-field="equipo" aria-sort="none" tabindex="0">Equipo</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Entrantes</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_entrantes"></tbody>
         </table>
       </div>
-      <p class="cap">En entrantes, toda llamada conectada cuenta como efectiva. Solo incluye las entrantes que trae la exportación de Aircall.</p>
+      <p class="cap">En entrantes, toda llamada atendida cuenta como efectiva, porque la asesora siempre la atiende. Por eso automáticas, efectivas y eficiencia salen en 100 %.</p>
     </div>
   </section>
 
@@ -245,10 +245,10 @@
         <thead><tr>
           <th data-field="hora" aria-sort="none" tabindex="0">Hora</th>
           <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-          <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+          <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
           <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-          <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-          <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+          <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+          <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
         </tr></thead>
         <tbody data-draw="t_horas"></tbody>
       </table>
@@ -261,16 +261,16 @@
           <thead><tr>
             <th data-field="asesora" aria-sort="none" tabindex="0">Asesora</th>
             <th class="eq" data-field="equipo" aria-sort="none" tabindex="0">Equipo</th>
-            <th data-field="hora_conect" aria-sort="none" tabindex="0">Hora con más conectadas</th>
-            <th data-field="conectadas_hora" aria-sort="none" tabindex="0">Conectadas en esa hora</th>
-            <th data-field="hora_efec" aria-sort="none" tabindex="0">Hora con mayor % efectivas totales</th>
-            <th data-field="pct_efec_hora" aria-sort="none" tabindex="0">% efectivas totales en esa hora</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales general</th>
+            <th data-field="hora_conect" aria-sort="none" tabindex="0">Hora con más automáticas</th>
+            <th data-field="conectadas_hora" aria-sort="none" tabindex="0">Automáticas en esa hora</th>
+            <th data-field="hora_efec" aria-sort="none" tabindex="0">Hora con mayor eficiencia</th>
+            <th data-field="pct_efec_hora" aria-sort="none" tabindex="0">Eficiencia en esa hora</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia general</th>
           </tr></thead>
           <tbody data-draw="t_franja"></tbody>
         </table>
       </div>
-      <p class="cap">Para la hora con más efectivas totales solo cuentan las horas con al menos 10 conectadas y al menos el 5 % de las conectadas de la asesora, para que una hora con pocas llamadas no salga como la mejor por azar.</p>
+      <p class="cap">Para la hora con mayor eficiencia solo cuentan las horas con al menos 10 conectadas y al menos el 5 % de las conectadas de la asesora, para que una hora con pocas llamadas no salga como la mejor por azar.</p>
     </div>
   </section>
 
@@ -280,10 +280,10 @@
     <div id="mapa">
       <h2>Día de la semana y hora</h2>
       <div class="seg" id="seg-mapa" role="group" aria-label="Qué mostrar en el mapa">
-        <button type="button" data-m="pct_conect" aria-pressed="true">% conectadas</button>
-        <button type="button" data-m="pct_efec" aria-pressed="false">% efectivas totales</button>
+        <button type="button" data-m="pct_conect" aria-pressed="true">% automáticas</button>
+        <button type="button" data-m="pct_efec" aria-pressed="false">Eficiencia</button>
         <button type="button" data-m="llamadas" aria-pressed="false">Llamadas</button>
-        <button type="button" data-m="conectadas" aria-pressed="false">Conectadas</button>
+        <button type="button" data-m="conectadas" aria-pressed="false">Automáticas</button>
         <button type="button" data-m="efectivas" aria-pressed="false">Efectivas</button>
       </div>
       <div class="chart" data-draw="ch_mapa" data-source="mapa_s" role="img" aria-label="Mapa de calor por día de la semana y hora" style="margin-top:var(--cds-gap-md)">—</div>
@@ -315,10 +315,10 @@
         <thead><tr>
           <th data-field="intento" aria-sort="none" tabindex="0">Intento al número</th>
           <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-          <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+          <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
           <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-          <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-          <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+          <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+          <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           <th data-field="primer_contacto" aria-sort="none" tabindex="0">Primer contacto logrado</th>
         </tr></thead>
         <tbody data-draw="t_intentos"></tbody>
@@ -338,10 +338,10 @@
     <p class="say">Comparando la <b data-draw="tx" data-source="cmp_kpi" data-field="sem_a" data-row="0">—</b> con la <b data-draw="tx" data-source="cmp_kpi" data-field="sem_b" data-row="0">—</b>.</p>
     <div class="cards seis">
       <div class="card"><span class="k">Llamadas</span><span class="v" data-draw="n" data-source="cmp_kpi" data-field="llamadas_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="n" data-source="cmp_kpi" data-field="llamadas_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pct" data-source="cmp_kpi" data-field="cambio_llamadas" data-row="0">—</span></span></div>
-      <div class="card"><span class="k">Conectadas</span><span class="v" data-draw="n" data-source="cmp_kpi" data-field="conectadas_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="n" data-source="cmp_kpi" data-field="conectadas_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pct" data-source="cmp_kpi" data-field="cambio_conectadas" data-row="0">—</span></span></div>
+      <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="cmp_kpi" data-field="conectadas_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="n" data-source="cmp_kpi" data-field="conectadas_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pct" data-source="cmp_kpi" data-field="cambio_conectadas" data-row="0">—</span></span></div>
       <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-source="cmp_kpi" data-field="efectivas_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="n" data-source="cmp_kpi" data-field="efectivas_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pct" data-source="cmp_kpi" data-field="cambio_efectivas" data-row="0">—</span></span></div>
-      <div class="card"><span class="k">% conectadas</span><span class="v" data-draw="p" data-source="cmp_kpi" data-field="pct_conect_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="p" data-source="cmp_kpi" data-field="pct_conect_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pts" data-source="cmp_kpi" data-field="cambio_pct_conect" data-row="0">—</span></span></div>
-      <div class="card"><span class="k">% efectivas totales</span><span class="v" data-draw="p" data-source="cmp_kpi" data-field="pct_efec_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="p" data-source="cmp_kpi" data-field="pct_efec_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pts" data-source="cmp_kpi" data-field="cambio_pct_efec" data-row="0">—</span></span></div>
+      <div class="card"><span class="k">% automáticas</span><span class="v" data-draw="p" data-source="cmp_kpi" data-field="pct_conect_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="p" data-source="cmp_kpi" data-field="pct_conect_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pts" data-source="cmp_kpi" data-field="cambio_pct_conect" data-row="0">—</span></span></div>
+      <div class="card"><span class="k">Eficiencia</span><span class="v" data-draw="p" data-source="cmp_kpi" data-field="pct_efec_a" data-row="0">—</span><span class="s">Comparada: <b data-draw="p" data-source="cmp_kpi" data-field="pct_efec_b" data-row="0">—</b> · <span data-draw="delta" data-kind="pts" data-source="cmp_kpi" data-field="cambio_pct_efec" data-row="0">—</span></span></div>
     </div>
     <div id="cmp-equipos">
       <h2>Por equipo</h2>
@@ -352,12 +352,12 @@
             <th data-field="llamadas_a" aria-sort="none" tabindex="0">Llamadas actual</th>
             <th data-field="llamadas_b" aria-sort="none" tabindex="0">Llamadas comparada</th>
             <th data-field="cambio_llamadas" aria-sort="none" tabindex="0">Cambio llamadas</th>
-            <th data-field="pct_conect_a" aria-sort="none" tabindex="0">% conectadas actual</th>
-            <th data-field="pct_conect_b" aria-sort="none" tabindex="0">% conectadas comparada</th>
-            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % conectadas</th>
-            <th data-field="pct_efec_a" aria-sort="none" tabindex="0">% efectivas totales actual</th>
-            <th data-field="pct_efec_b" aria-sort="none" tabindex="0">% efectivas totales comparada</th>
-            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio % efectivas totales</th>
+            <th data-field="pct_conect_a" aria-sort="none" tabindex="0">% automáticas actual</th>
+            <th data-field="pct_conect_b" aria-sort="none" tabindex="0">% automáticas comparada</th>
+            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % automáticas</th>
+            <th data-field="pct_efec_a" aria-sort="none" tabindex="0">Eficiencia actual</th>
+            <th data-field="pct_efec_b" aria-sort="none" tabindex="0">Eficiencia comparada</th>
+            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_cmp_equipos"></tbody>
         </table>
@@ -373,12 +373,12 @@
             <th data-field="llamadas_a" aria-sort="none" tabindex="0">Llamadas actual</th>
             <th data-field="llamadas_b" aria-sort="none" tabindex="0">Llamadas comparada</th>
             <th data-field="cambio_llamadas" aria-sort="none" tabindex="0">Cambio llamadas</th>
-            <th data-field="pct_conect_a" aria-sort="none" tabindex="0">% conectadas actual</th>
-            <th data-field="pct_conect_b" aria-sort="none" tabindex="0">% conectadas comparada</th>
-            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % conectadas</th>
-            <th data-field="pct_efec_a" aria-sort="none" tabindex="0">% efectivas totales actual</th>
-            <th data-field="pct_efec_b" aria-sort="none" tabindex="0">% efectivas totales comparada</th>
-            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio % efectivas totales</th>
+            <th data-field="pct_conect_a" aria-sort="none" tabindex="0">% automáticas actual</th>
+            <th data-field="pct_conect_b" aria-sort="none" tabindex="0">% automáticas comparada</th>
+            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % automáticas</th>
+            <th data-field="pct_efec_a" aria-sort="none" tabindex="0">Eficiencia actual</th>
+            <th data-field="pct_efec_b" aria-sort="none" tabindex="0">Eficiencia comparada</th>
+            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_cmp_asesoras"></tbody>
         </table>
@@ -386,7 +386,7 @@
       <p class="cap">"Actual" es la semana elegida arriba y "comparada" la del segundo renglón. En llamadas el cambio es porcentual; en los porcentajes, la diferencia en puntos. Si una de las dos semanas está en curso, no se compara el volumen.</p>
     </div>
     <div id="g-semanal">
-      <h2>% conectadas y % efectivas totales por semana</h2>
+      <h2>% automáticas y eficiencia por semana</h2>
       <div class="chart" data-draw="ch_semanal" data-source="semanas_s" role="img" aria-label="Porcentaje de conectadas y de efectivas por semana">—</div>
     </div>
     <div id="semanas">
@@ -398,13 +398,13 @@
             <th data-field="semana" aria-sort="none" tabindex="0">Semana</th>
             <th class="eq" data-field="fechas" aria-sort="none" tabindex="0">Fechas</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
             <th data-field="cambio_llamadas" aria-sort="none" tabindex="0">Cambio llamadas</th>
-            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % conectadas</th>
-            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio % efectivas totales</th>
+            <th data-field="cambio_pct_conect" aria-sort="none" tabindex="0">Cambio % automáticas</th>
+            <th data-field="cambio_pct_efec" aria-sort="none" tabindex="0">Cambio eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_semanas"></tbody>
         </table>
@@ -506,10 +506,10 @@
             <th data-field="tipo" aria-sort="none" tabindex="0">Tipo de lead</th>
             <th data-field="numeros" aria-sort="none" tabindex="0">Leads</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_crm_tipos"></tbody>
         </table>
@@ -526,10 +526,10 @@
             <th data-field="etapa" aria-sort="none" tabindex="0">Etapa en HubSpot</th>
             <th data-field="numeros" aria-sort="none" tabindex="0">Números</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
           </tr></thead>
           <tbody data-draw="t_crm_etapas"></tbody>
         </table>
@@ -545,10 +545,10 @@
             <th data-field="activador" aria-sort="none" tabindex="0">Activador / actividad</th>
             <th data-field="numeros" aria-sort="none" tabindex="0">Leads llamados</th>
             <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
-            <th data-field="conectadas" aria-sort="none" tabindex="0">Conectadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
             <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
-            <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
             <th data-field="pct_propias" aria-sort="none" tabindex="0">% llamadas por la dueña</th>
           </tr></thead>
           <tbody data-draw="t_crm_activadores"></tbody>
@@ -580,7 +580,7 @@
           <thead><tr>
             <th data-field="grupo" aria-sort="none" tabindex="0">Asesora que llama</th>
             <th data-field="leads" aria-sort="none" tabindex="0">Leads llamados</th>
-            <th data-field="pct_conect" aria-sort="none" tabindex="0">% llamadas conectadas</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% llamadas automáticas</th>
             <th data-field="pct_leads_efec" aria-sort="none" tabindex="0">% leads con contacto efectivo</th>
             <th data-field="pct_contactados" aria-sort="none" tabindex="0">% contactados en HubSpot</th>
             <th data-field="citas" aria-sort="none" tabindex="0">Con cita</th>
@@ -662,7 +662,7 @@
                 <th data-field="leads" aria-sort="none" tabindex="0">Leads</th>
                 <th data-field="pct_leads" aria-sort="none" tabindex="0">% de los leads</th>
                 <th data-field="pct_conect" aria-sort="none" tabindex="0">% contestó</th>
-                <th data-field="pct_efec" aria-sort="none" tabindex="0">% efectivas totales</th>
+                <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
               </tr></thead>
               <tbody data-draw="t_crm_velocidad"></tbody>
             </table>
@@ -678,7 +678,7 @@
                 <th data-field="canal" aria-sort="none" tabindex="0">Canal</th>
                 <th data-field="numeros" aria-sort="none" tabindex="0">Leads</th>
                 <th data-field="por_lead" aria-sort="none" tabindex="0">Llamadas por lead</th>
-                <th data-field="pct_conect" aria-sort="none" tabindex="0">% conectadas</th>
+                <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
                 <th data-field="pct_leads_efec" aria-sort="none" tabindex="0">% leads con contacto efectivo</th>
               </tr></thead>
               <tbody data-draw="t_crm_canal_rinde"></tbody>
@@ -735,7 +735,7 @@
     <div class="f-chips seg" role="group" aria-label="Filtrar la lista"></div>
     <div class="tw f-tabla">
       <table class="ancha">
-        <thead><tr><th>Lead</th><th>Programa</th><th>Etapa hoy</th><th>Canal</th><th>Propietaria</th><th>Llamadas</th></tr></thead>
+        <thead><tr><th>Nombre del negocio</th><th>ID del negocio</th><th>Etapa hoy</th><th>Canal</th><th>Propietaria</th><th>Llamadas</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -744,9 +744,9 @@
 
   <details id="definiciones">
     <summary>Cómo se clasifica cada llamada</summary>
-    <p><b>Conectada:</b> Aircall registró la llamada como contestada (answered = Yes). Incluye buzón, mensajes de la operadora y llamadas cortadas.</p>
+    <p><b>Automática (antes "conectada"):</b> Aircall registró la llamada como contestada (answered = Yes). Incluye buzón, mensajes de la operadora y llamadas cortadas.</p>
     <p><b>Efectiva:</b> conectada y con cualquier etiqueta que diga "Contactado", incluidas "Contactado no puede hablar" y "Contactado Mensaje con familiar/conocido", sin importar la duración.</p>
-    <p><b>Porcentajes:</b> % conectadas = conectadas / llamadas. % efectivas totales = efectivas / llamadas (siempre sobre todas las llamadas, no solo las conectadas).</p>
+    <p><b>Porcentajes:</b> % automáticas = automáticas / llamadas. Eficiencia = efectivas / llamadas (siempre sobre todas las llamadas, no solo las automáticas).</p>
     <p><b>Entrantes:</b> toda llamada entrante conectada cuenta como efectiva.</p>
     <p><b>Semanas:</b> de lunes a domingo; la semana 1 empieza el 12 de octubre. <b>Núcleos:</b> periodos de dos meses; el núcleo 1 va del 12 de octubre al 11 de diciembre.</p>
     <p><b>Tablas:</b> la última fila es el promedio simple de las filas que se ven con los filtros aplicados; las cifras por debajo de ese promedio se marcan en rosa; el resaltado se puede apagar con la casilla de cada pestaña, y cada pestaña se maneja por separado.</p>
@@ -761,8 +761,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="datos.js?v=202611300824"></script>
 <script src="crm.js?v=202611300824"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=16" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=16"></script>
-<script src="crm_panel.js?v=16"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=17" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=17"></script>
+<script src="crm_panel.js?v=17"></script>
 </body>
 </html>

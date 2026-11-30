@@ -152,7 +152,7 @@ PRIVADAS = ['p_negocio', 'p_nombre', 'p_cedula', 'p_telefono', 'p_correo', 'p_ob
 
 # Número de la cuenta de HubSpot (sale en la dirección de cualquier negocio: app.hubspot.com/contacts/NÚMERO/...).
 # Con él, la ficha de cada lead en el panel trae el enlace directo al negocio. La copia del CRM no lo guarda.
-HUBSPOT_PORTAL = ''
+HUBSPOT_PORTAL = '7734710'
 
 PIPELINES_IDS = {'Pregrado Barranquilla': '8405051', 'Especializaciones': '8407014'}
 SQL_LEADS = '''SELECT d.hs_object_id AS id, CAST(LEFT(d.numero_de_telefono_movil__n_, 30) AS varchar(30)) AS tel

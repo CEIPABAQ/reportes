@@ -245,3 +245,5 @@ html,body,.pa-fondo{overflow-x:hidden}
 .pa dialog.ficha{overflow-x:hidden}
 .pa .chart,.pa .chart svg{max-width:100%}
 .pa .tabs button{padding:10px 9px}
+.pa .f-tabla td a{color:var(--color-fg);text-decoration:underline;text-underline-offset:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pa tr.prom.tot+tr.prom td{border-top:1px solid var(--color-border-line)}
