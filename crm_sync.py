@@ -313,7 +313,7 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     neg = indice.merge(det[['id', 'activo', 'creado']], on='id')
     neg = neg.sort_values(['activo', 'creado'], ascending=[False, False]).drop_duplicates('hash')
 
-    ll = llamadas[['t', 'f', 'h', 'ti', 'user', 'c', 'customer number']].rename(columns={'customer number': 'hash'}).copy()
+    ll = llamadas[['t', 'f', 'h', 'ti', 'i', 'p', 'user', 'c', 'customer number']].rename(columns={'customer number': 'hash'}).copy()
     ll = ll.sort_values('t').reset_index(drop=True)
     ll = ll.merge(neg[['hash', 'id']], on='hash', how='left')
     ll['en_crm'] = ll.id.notna()
@@ -360,7 +360,7 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     ll['num'] = pd.factorize(ll.hash)[0]
     ll['ai'] = ll.user.map({a: k for k, a in enumerate(asesoras)})
     ll['ci'] = ll.c.map({'no': 0, 'auto': 1, 'efec': 2})
-    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo']
+    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo', 'i', 'p']
     g = ll.groupby(cols).size().reset_index(name='n')
 
     # Fichas: categorías como índices a listas, fechas como texto

@@ -608,7 +608,7 @@ function cuerpo(tb, id, cols) {
       const num = document.createElement('span'); num.className = 'num'; num.textContent = r[k] == null ? '—' : f(r[k]); td.appendChild(num);
       if (conProm && sentido !== 'no' && typeof r[k] === 'number' && prom[i] != null &&
           (sentido === 'menos' ? r[k] > prom[i] + 1e-9 : r[k] < prom[i] - 1e-9)) td.classList.add('bajo');
-      if (i > 0 && window.crmMarcarClic) crmMarcarClic(td, r, k);  // pestañas CRM: la cifra abre la lista de leads
+      if (i > 0 && window.crmMarcarClic) crmMarcarClic(td, r, k, id);  // pestañas CRM: la cifra abre la lista de leads
       tr.appendChild(td);
     });
     tb.appendChild(tr);

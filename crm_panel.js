@@ -36,11 +36,13 @@ function crmCargar() {
   const C = window.CRM, A = (window.DATOS || {}).asesoras || [], T = (window.DATOS || {}).tipificaciones || [];
   if (!C || !C.negocios) return (crmFilas = []);
   const N = crmNegocios();
-  // columnas: f, h, ai, ci, ti, neg, num, propia, tramo, llamadas
+  // columnas: f, h, ai, ci, ti, neg, num, propia, tramo, i (intento), p (primer contacto), llamadas
+  const ix = Object.fromEntries((C.columnas || []).map((c, i) => [c, i]));
+  const iI = ix.i, iP = ix.p, iL = ix.llamadas != null ? ix.llamadas : 9;
   crmFilas = C.filas.map(r => {
     const n = r[5] >= 0 ? N[r[5]] : null, a = A[r[2]];
     return {fecha: r[0], hora: r[1], asesora: a ? a.nombre : '—', equipo: a ? a.equipo : '—', clase: r[3], tip: T[r[4]] || '—',
-      neg: r[5], num: r[6], propia: r[7], tramo: r[8], llamadas: r[9],
+      neg: r[5], num: r[6], propia: r[7], tramo: r[8], llamadas: r[iL], intento: iI != null ? r[iI] : null, pc: iP != null ? r[iP] : null,
       pipeline: n ? n.pipeline : (r[5] === -2 ? '(otro pipeline)' : null), etapa: n ? n.etapa : null, canal: n ? n.canal : null,
       activador: n ? n.activador : null, dueno: n ? n.dueno : null, actividad: n ? n.actividad : null, programa: n ? n.programa : null,
       campana: n ? n.campana : null, tipo: n ? n.tipo : null, hitos: n ? n.hitos : 0};
@@ -561,7 +563,36 @@ function leadsDeFila(fila) {
   }
   return [...m.values()].filter(l => l.n);
 }
-function marcarClic(td, fila, campo) {
+/* Clic en las tablas de las pestañas de llamadas (Salientes, No conectadas, Por hora, Rellamadas, Semana a semana):
+   se buscan las llamadas de esa fila y columna en el cruce con el CRM y se abre la misma lista de leads. */
+const NC_TIPS = ['Sin contestar', 'Telefono no disponible', 'Buzón', 'Solo Local Presence'];
+const COL_AIR = {
+  llamadas: () => true, conectadas: r => r.clase > 0, pct_conect: r => r.clase > 0, efectivas: r => r.clase === 2, pct_efec: r => r.clase === 2,
+  no_conectadas: r => r.clase === 0, pct_no: r => r.clase === 0,
+  sin_contestar: r => r.clase === 0 && r.tip === NC_TIPS[0], no_disponible: r => r.clase === 0 && r.tip === NC_TIPS[1],
+  buzon: r => r.clase === 0 && r.tip === NC_TIPS[2], solo_lp: r => r.clase === 0 && r.tip === NC_TIPS[3], otras: r => r.clase === 0 && !NC_TIPS.includes(r.tip),
+  primer_contacto: r => r.pc === 1
+};
+const INTENTO_TXT = {1: '1.er intento', 2: '2.º intento', 3: '3.er intento', 4: '4.º intento', 5: '5.º o más'};
+const GRUPO_AIR = {
+  equipos_s: (r, x) => r.equipo === x.equipo, asesoras_s: (r, x) => r.asesora === x.asesora, nc_asesora: (r, x) => r.asesora === x.asesora,
+  horas_s: (r, x) => `${String(r.hora).padStart(2, '0')}:00` === x.hora, intentos_s: (r, x) => INTENTO_TXT[r.intento] === x.intento,
+  semanas_s: (r, x) => `Semana ${semanaDe(r.fecha)}` === x.semana
+};
+// Mismos filtros de arriba; Semana a semana no usa los de fecha ni semanas (igual que su tabla)
+function filtroAir(rows, id) {
+  const p = dash.params(), sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
+  const conFecha = id !== 'semanas_s';
+  return rows.filter(r => (!conFecha || ((!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) && (!sem.length || sem.includes(semanaDe(r.fecha))))) &&
+    (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
+}
+function marcarClic(td, fila, campo, id) {
+  if (fila && !fila._rows && id && GRUPO_AIR[id] && COL_AIR[campo] && (window.CRM || {}).filas) {
+    if (campo === 'primer_contacto' && !((window.CRM.columnas || []).includes('p'))) return;
+    td.classList.add('clic'); td.tabIndex = 0; td.setAttribute('role', 'button');
+    td._fila = fila; td._campo = campo; td._air = id;
+    return;
+  }
   if (!fila || !fila._rows || !CLIC[campo]) return;  // solo las filas de las pestañas CRM traen _rows
   if (fila._base === 'llamadas' && !fila._rows.some(r => r.neg >= 0)) return;
   td.classList.add('clic'); td.tabIndex = 0; td.setAttribute('role', 'button');
@@ -572,7 +603,29 @@ window.crmMarcarClic = marcarClic;  // la usa cuerpo() de app.js
 const fA = f => f ? `${fCorto(f.slice(0, 10))} ${f.slice(0, 4)}` : '—';
 const PRIV = () => !!window.CRM_PRIVADO;
 let lista_ = null;  // {titulo, contexto, leads, filtro: {q, tipo, etapa}, mostrar, abierto: Set}
+function abrirListaAir(td) {
+  const fila = td._fila, campo = td._campo, id = td._air;
+  const tabla = td.closest('table'), ths = [...tabla.querySelectorAll('thead th')];
+  const col = ths[[...td.parentElement.children].indexOf(td)];
+  const rows = filtroAir(crmCargar(), id).filter(r => GRUPO_AIR[id](r, fila) && COL_AIR[campo](r));
+  const leads = leadsDeFila(conFilas({}, rows)).sort((a, b) => b.llamadas - a.llamadas || (b.n.creado || '').localeCompare(a.n.creado || ''));
+  const nums = new Set(rows.map(r => r.num)), fuera = new Set(rows.filter(r => r.neg < 0).map(r => r.num));
+  const sec = td.closest('section.tab');
+  const pest = sec ? (sec.getAttribute('aria-label') || '') : '';
+  const bloque = td.closest('.tw') ? td.closest('.tw').parentElement : null;
+  const titulo = bloque ? bloque.querySelector('h2, h3') : null;
+  const claveGrupo = Object.keys(fila).find(k => typeof fila[k] === 'string');
+  lista_ = {titulo: `${claveGrupo ? fila[claveGrupo] : 'Todos'} · ${col ? col.textContent.trim().toLowerCase() : 'llamadas'}`,
+    contexto: `${pest}${titulo ? ' · ' + titulo.textContent.trim() : ''}`,
+    nota: fuera.size ? `${n0(fuera.size)} de ${n0(nums.size)} números no se listan: son de otros pipelines o no están en el CRM` : '',
+    leads, base: 'llamadas', filtro: {q: '', tipo: '', etapa: ''}, mostrar: 50, abierto: new Set()};
+  dibujarLista();
+  const dlg = document.getElementById('ficha');
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('input[type="search"]').focus();
+}
 function abrirLista(td) {
+  if (td._air) return abrirListaAir(td);
   const fila = td._fila, campo = td._campo, regla = CLIC[campo];
   const tabla = td.closest('table'), sec = td.closest('[id^="crm-"]');
   const ths = [...tabla.querySelectorAll('thead th')];
@@ -648,7 +701,7 @@ function dibujarLista() {
   dlg.querySelector('.f-titulo').textContent = L.titulo;
   const vis = leadsVisibles();
   dlg.querySelector('.f-sub').textContent = `${n0(vis.length)} ${vis.length === 1 ? 'lead' : 'leads'}${vis.length !== L.leads.length ? ` de ${n0(L.leads.length)}` : ''} · estado de HubSpot al ${fLargo(hoyCrm())}` +
-    (PRIV() ? '' : ' · sin datos personales en esta copia del panel');
+    (PRIV() ? '' : ' · sin datos personales en esta copia del panel') + (L.nota ? ` · ${L.nota}` : '');
   // Chips: tipo de lead y las etapas más comunes
   const cuenta = (k) => { const m = new Map(); L.leads.forEach(l => m.set(l.n[k], (m.get(l.n[k]) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
   const chips = dlg.querySelector('.f-chips'); chips.replaceChildren();
@@ -733,7 +786,7 @@ function descargarCsv() {
   dlg.querySelector('input[type="search"]').addEventListener('input', ev => { lista_.filtro.q = ev.target.value; lista_.mostrar = 50; dibujarLista(); });
   dlg.querySelector('.f-csv').onclick = descargarCsv;
   dlg.addEventListener('close', () => { dlg.querySelector('input[type="search"]').value = ''; });
-  const sec = document.getElementById('crm');
+  const sec = document.querySelector('.pa') || document.body;  // todas las pestañas
   sec.addEventListener('click', ev => { const td = ev.target.closest('td.clic'); if (td && td._fila) abrirLista(td); });
   sec.addEventListener('keydown', ev => { const td = ev.target.closest && ev.target.closest('td.clic'); if (td && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abrirLista(td); } });
 })();
