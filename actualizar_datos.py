@@ -26,6 +26,27 @@ import crm_sync
 from crm_sync import cifrar  # mismo cifrado para Aircall y el CRM: solo dígitos con indicativo
 
 POSGRADOS = {'Lina Beleno', 'Ana Isabel Zambrano Avendano'}
+# Activadoras: van en su propia pestaña y no se cuentan en las demás. Se reconocen por apellido y las
+# primeras letras del nombre, sin tildes, así "Katherin Garay" o "María Pacheco Pérez" también entran.
+ACTIVADORAS = ['Maria Pacheco', 'Alison Villalba', 'Katherine Garay']
+
+
+def _sin_tildes(s):
+    import unicodedata
+    return ''.join(c for c in unicodedata.normalize('NFD', str(s).lower()) if unicodedata.category(c) != 'Mn')
+
+
+def es_activadora(nombre):
+    palabras = _sin_tildes(nombre).split()
+    for a in ACTIVADORAS:
+        t = _sin_tildes(a).split()
+        if t[-1] in palabras and any(p[:4] == t[0][:4] for p in palabras):
+            return True
+    return False
+
+
+def equipo_de(nombre):
+    return 'Activadoras' if es_activadora(nombre) else ('Posgrados' if nombre in POSGRADOS else 'Pregrados')
 EXCLUIR = {'Bleidys Torres', 'Karina Hernandez'}  # no entran en los reportes
 
 
@@ -88,7 +109,7 @@ def construir(df):
     df['ai'] = df.user.map({a: k for k, a in enumerate(asesoras)}); df['ti'] = df.tip.map({t: k for k, t in enumerate(tips)})
     g = df.groupby(['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p']).size().reset_index(name='n')
     datos = {'columnas': ['fecha', 'hora', 'asesora', 'direccion', 'clase', 'tipificacion', 'intento', 'primer_contacto', 'llamadas'],
-             'asesoras': [{'nombre': a, 'equipo': ('Posgrados' if a in POSGRADOS else 'Pregrados')} for a in asesoras],
+             'asesoras': [{'nombre': a, 'equipo': equipo_de(a)} for a in asesoras],
              'tipificaciones': tips,
              'filas': g[['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p', 'n']].values.tolist()}
     return datos, df

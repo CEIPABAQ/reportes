@@ -106,13 +106,14 @@ function agrupar(rows, key) {
   return m;
 }
 
+const EQ_ACT = 'Activadoras';
 dash.calc('filtro', {
   inputs: ['llamadas'], title: 'Llamadas con los filtros aplicados',
   description: 'Filas del archivo que cumplen los filtros de fecha, semanas, núcleos, equipos y asesoras (en cada filtro se puede marcar más de una opción).',
   fn: (llamadas) => {
     const p = dash.params();
     const sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
-    return llamadas.filter(r =>
+    return llamadas.filter(r => r.equipo !== EQ_ACT &&  // las activadoras van en su propia pestaña
       (!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) &&
       (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) &&
       (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
@@ -207,7 +208,7 @@ dash.calc('base_cmp', {
   description: 'Salientes con los filtros de núcleos, equipos y asesoras. Los de fecha y semanas no se aplican: las semanas se eligen en la pestaña Semana a semana.',
   fn: (llamadas) => {
     const p = dash.params(); const nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
-    return llamadas.filter(r => r.direccion === 'Saliente' && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)))
+    return llamadas.filter(r => r.direccion === 'Saliente' && r.equipo !== EQ_ACT && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)))
       .map(r => Object.assign({}, r, {sem: semanaDe(r.fecha)}));
   }
 });
@@ -282,6 +283,51 @@ dash.calc('nc_tip', {
   inputs: ['filtro'], title: 'No conectadas por tipificación', description: 'Cantidad y porcentaje de cada tipificación entre las salientes no conectadas.',
   fn: (filtro) => { const nc = filtro.filter(r => r.direccion === 'Saliente' && r.clase === 'No contestada'); const tot = nc.reduce((s, r) => s + r.llamadas, 0);
     return [...agrupar(nc, 'tipificacion')].map(([t, rs]) => { const n = rs.reduce((s, r) => s + r.llamadas, 0); return {tipificacion: t, llamadas: n, pct: tot ? n / tot : null}; }).sort((a, b) => b.llamadas - a.llamadas); }
+});
+/* ---------- Activadoras: su propia pestaña ---------- */
+// Filtros de fecha, semanas y núcleos; el de equipos no aplica. El de asesoras, solo si se marcó alguna activadora.
+dash.calc('filtro_act', {
+  inputs: ['llamadas'], title: 'Llamadas de las activadoras con los filtros aplicados',
+  fn: (llamadas) => {
+    const p = dash.params(), sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number);
+    const propias = new Set(llamadas.filter(r => r.equipo === EQ_ACT).map(r => r.asesora));
+    const as = lista(p.asesoras).filter(a => propias.has(a));
+    return llamadas.filter(r => r.equipo === EQ_ACT &&
+      (!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) &&
+      (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) &&
+      (!as.length || as.includes(r.asesora)));
+  }
+});
+const salientesAct = f => f.filter(r => r.direccion === 'Saliente');
+dash.calc('act_kpi', {inputs: ['filtro_act'], title: 'Indicadores de las activadoras', fn: f => [medir(salientesAct(f))]});
+dash.calc('act_diario', {
+  inputs: ['filtro_act'], title: 'Salientes de las activadoras por día',
+  fn: f => [...agrupar(salientesAct(f), 'fecha')].map(([d, rs]) => ({fecha: d, ...medir(rs)})).sort((x, y) => x.fecha < y.fecha ? -1 : 1)
+});
+dash.calc('act_asesoras', {
+  inputs: ['filtro_act'], title: 'Salientes por activadora',
+  fn: f => [...agrupar(f, 'asesora')].map(([a, rs]) => ({asesora: a, ...medir(salientesAct(rs)),
+    entrantes: rs.filter(r => r.direccion === 'Entrante').reduce((s, r) => s + r.llamadas, 0)})).sort((x, y) => y.llamadas - x.llamadas)
+});
+dash.calc('act_horas', {
+  inputs: ['filtro_act'], title: 'Salientes de las activadoras por hora',
+  fn: f => [...agrupar(salientesAct(f), 'hora')].sort((x, y) => x[0] - y[0]).map(([h, rs]) => ({hora: String(h).padStart(2, '0') + ':00', ...medir(rs)}))
+});
+dash.calc('act_nc', {
+  inputs: ['filtro_act'], title: 'No conectadas por activadora',
+  fn: f => [...agrupar(salientesAct(f), 'asesora')].map(([a, rs]) => ({asesora: a, ...noConectadas(rs)})).sort((x, y) => y.llamadas - x.llamadas)
+});
+function noConectadas(rs) {
+  const nc = rs.filter(r => r.clase === 'No contestada'); const sum = f => nc.filter(f).reduce((s, r) => s + r.llamadas, 0);
+  const llamadas = rs.reduce((s, r) => s + r.llamadas, 0), no = sum(() => true);
+  const sin = sum(r => r.tipificacion === 'Sin contestar'), nd = sum(r => r.tipificacion === 'Telefono no disponible'), bz = sum(r => r.tipificacion === 'Buzón'), lp = sum(r => r.tipificacion === 'Solo Local Presence');
+  return {llamadas, no_conectadas: no, pct_no: llamadas ? no / llamadas : null, sin_contestar: sin, no_disponible: nd, buzon: bz, solo_lp: lp, otras: no - sin - nd - bz - lp};
+}
+dash.draw('act_aviso', el => {
+  const g = dash.data('llamadas'); if (g.status !== 'ok') { el.textContent = ''; return; }
+  const nombres = [...new Set(g.data.filter(r => r.equipo === EQ_ACT).map(r => r.asesora))].sort((a, b) => a.localeCompare(b, 'es'));
+  el.textContent = nombres.length ? `Activadoras con llamadas en los datos cargados: ${nombres.join(', ')}.`
+    : 'Todavía no hay llamadas de las activadoras en los datos cargados. Esta pestaña se llena sola cuando se cargue un Excel de Aircall con llamadas de Maria Pacheco, Alison Villalba o Katherine Garay.';
 });
 dash.calc('nc_asesora', {
   inputs: ['filtro'], title: 'No conectadas por asesora', description: 'No conectadas de cada asesora y su tipificación.',
@@ -484,7 +530,7 @@ dash.draw('cal', el => {
 });
 
 /* ---------- Pestañas ---------- */
-const TABS = ['salientes', 'no-conectadas', 'entrantes', 'por-hora', 'mapa-calor', 'rellamadas', 'semana-a-semana', 'evolucion', 'crm-pregrado', 'crm-posgrado'];
+const TABS = ['salientes', 'no-conectadas', 'entrantes', 'por-hora', 'mapa-calor', 'rellamadas', 'semana-a-semana', 'evolucion', 'activadoras', 'crm-pregrado', 'crm-posgrado'];
 const hashInicial = (location.hash || '').slice(1) === 'crm' ? 'crm-pregrado' : (location.hash || '').slice(1);  // enlaces viejos a #crm
 let tabActual = TABS.includes(hashInicial) ? hashInicial : 'salientes';
 function mostrar(id) {
@@ -620,6 +666,9 @@ dash.draw('t_equipos', tb => cuerpo(tb, 'equipos_s', [['equipo', S], ['llamadas'
 dash.draw('t_asesoras', tb => cuerpo(tb, 'asesoras_s', [['asesora', S], ['equipo', S, 'eq'], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]));
 dash.draw('t_nc', tb => cuerpo(tb, 'nc_asesora', [['asesora', S], ['equipo', S, 'eq'], ['llamadas', n0], ['no_conectadas', n0], ['pct_no', pc], ['sin_contestar', n0], ['no_disponible', n0], ['buzon', n0], ['solo_lp', n0], ['otras', n0]]));
 dash.draw('t_entrantes', tb => cuerpo(tb, 'asesoras_e', [['asesora', S], ['equipo', S, 'eq'], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]));
+dash.draw('t_act_asesoras', tb => cuerpo(tb, 'act_asesoras', [['asesora', S], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc], ['entrantes', n0]]));
+dash.draw('t_act_horas', tb => cuerpo(tb, 'act_horas', [['hora', S], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]));
+dash.draw('t_act_nc', tb => cuerpo(tb, 'act_nc', [['asesora', S], ['llamadas', n0], ['no_conectadas', n0], ['pct_no', pc], ['sin_contestar', n0], ['no_disponible', n0], ['buzon', n0], ['solo_lp', n0], ['otras', n0]]));
 dash.draw('t_horas', tb => cuerpo(tb, 'horas_s', [['hora', S], ['llamadas', n0], ['conectadas', n0], ['efectivas', n0], ['pct_conect', pc], ['pct_efec', pc]]));
 dash.draw('t_franja', tb => cuerpo(tb, 'franja_asesoras', [['asesora', S], ['equipo', S, 'eq'], ['hora_conect', S], ['conectadas_hora', n0], ['hora_efec', S], ['pct_efec_hora', pc], ['pct_efec', pc]]));
 const flecha = v => v > 0 ? '▲ +' : v < 0 ? '▼ −' : '';
@@ -767,7 +816,7 @@ function ejeX(svg, x, dom, m, h, w) {
 
 /* ---------- Gráficos: Salientes ---------- */
 dash.draw('ch_diario', el => {
-  const rows = filasDe('diario_s', el); if (!rows) return;
+  const rows = filasDe(el.dataset.source || 'diario_s', el); if (!rows) return;
   el.replaceChildren();
   const A = PAL.acc;
   leyenda(el, [{name: 'Llamadas', color: MUT}, {name: 'Efectivas', color: A}]);
@@ -791,7 +840,7 @@ dash.draw('ch_diario', el => {
   ejeX(svg, x, dom, m, h, w);
 });
 dash.draw('ch_tasas', el => {
-  const rows = filasDe('diario_s', el); if (!rows) return;
+  const rows = filasDe(el.dataset.source || 'diario_s', el); if (!rows) return;
   el.replaceChildren();
   const A = PAL.acc, B = PAL.acc2;
   leyenda(el, [{name: '% automáticas', color: B}, {name: 'Eficiencia', color: A}]);
@@ -817,7 +866,7 @@ dash.draw('ch_tasas', el => {
   ejeX(svg, x, dom, m, h, w);
 });
 dash.draw('ch_asesoras', el => {
-  const rows = filasDe('asesoras_s', el); if (!rows) return;
+  const rows = filasDe(el.dataset.source || 'asesoras_s', el); if (!rows) return;
   const A = PAL.acc;
   hbars(el, rows.slice().sort((a, b) => b.conectadas - a.conectadas).map(r => ({
     label: r.asesora, seg: [{v: r.efectivas, color: A, name: 'Efectivas'}, {v: r.conectadas - r.efectivas, color: MUT, name: 'Automáticas no efectivas'}],

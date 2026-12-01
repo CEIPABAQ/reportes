@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <div class="pa-fondo">
@@ -85,6 +85,7 @@
     <button type="button" role="tab" data-tab="rellamadas" aria-selected="false">Rellamadas</button>
     <button type="button" role="tab" data-tab="semana-a-semana" aria-selected="false">Semana a semana</button>
     <button type="button" role="tab" data-tab="evolucion" aria-selected="false">Rendimiento</button>
+    <button type="button" role="tab" data-tab="activadoras" aria-selected="false">Activadoras</button>
     <button type="button" role="tab" data-tab="crm-pregrado" aria-selected="false">CRM pregrado</button>
     <button type="button" role="tab" data-tab="crm-posgrado" aria-selected="false">CRM posgrado</button>
   </div>
@@ -458,6 +459,88 @@
     </div>
   </section>
 
+  <!-- ACTIVADORAS -->
+  <section class="tab" id="activadoras" role="tabpanel" aria-label="Activadoras" hidden>
+    <p class="say">Llamadas de las activadoras: Maria Pacheco, Alison Villalba y Katherine Garay. No se cuentan en las demás pestañas ni en las de CRM. Usa los filtros de fecha, semanas y núcleos de arriba; en asesoras, puedes marcar una activadora.</p>
+    <p class="nota-clic" data-draw="act_aviso">—</p>
+    <label class="resalte"><input type="checkbox" checked data-resalte> <i aria-hidden="true"></i> Resaltar cifras por debajo del promedio</label>
+    <div class="cards">
+      <div class="card"><span class="k">Llamadas</span><span class="v" data-draw="n" data-source="act_kpi" data-field="llamadas" data-row="0">—</span><span class="s">Salientes del periodo</span></div>
+      <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="act_kpi" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="act_kpi" data-field="pct_conect" data-row="0">—</b> de las llamadas</span></div>
+      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="act_kpi" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia: <b data-draw="p" data-source="act_kpi" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
+    </div>
+
+    <div class="duo">
+      <div>
+        <h3>Llamadas por día</h3>
+        <div class="chart" data-draw="ch_diario" data-source="act_diario" role="img" aria-label="Llamadas y efectivas de las activadoras por día">—</div>
+      </div>
+      <div>
+        <h3>Conexión y efectividad por día</h3>
+        <div class="chart" data-draw="ch_tasas" data-source="act_diario" role="img" aria-label="Porcentaje de automáticas y eficiencia de las activadoras por día">—</div>
+      </div>
+    </div>
+
+    <div id="act-asesoras">
+      <h2>Por activadora</h2>
+      <p class="say">Automáticas de cada activadora; la parte oscura son las efectivas.</p>
+      <div class="chart" data-draw="ch_asesoras" data-source="act_asesoras" role="img" aria-label="Automáticas y efectivas por activadora">—</div>
+      <div class="tw" style="margin-top:var(--cds-gap-lg)">
+        <table data-source="act_asesoras" data-row-key="asesora">
+          <thead><tr>
+            <th data-field="asesora" aria-sort="none" tabindex="0">Activadora</th>
+            <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
+            <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
+            <th data-field="entrantes" aria-sort="none" tabindex="0">Entrantes</th>
+          </tr></thead>
+          <tbody data-draw="t_act_asesoras"></tbody>
+        </table>
+      </div>
+      <p class="cap">Llamadas, automáticas, efectivas y eficiencia son de las salientes; "Entrantes" cuenta las llamadas que recibió cada activadora.</p>
+    </div>
+
+    <div class="duo">
+      <div id="act-horas">
+        <h2>Por hora</h2>
+        <div class="tw">
+          <table data-source="act_horas" data-row-key="hora">
+            <thead><tr>
+            <th data-field="hora" aria-sort="none" tabindex="0">Hora</th>
+            <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
+            <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
+            </tr></thead>
+            <tbody data-draw="t_act_horas"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="act-nc">
+        <h2>No conectadas</h2>
+        <div class="tw">
+          <table data-source="act_nc" data-row-key="asesora">
+            <thead><tr>
+            <th data-field="asesora" aria-sort="none" tabindex="0">Activadora</th>
+            <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+            <th data-field="no_conectadas" aria-sort="none" tabindex="0">No conectadas</th>
+            <th data-field="pct_no" aria-sort="none" tabindex="0">% no conectadas</th>
+            <th data-field="sin_contestar" aria-sort="none" tabindex="0">Sin contestar</th>
+            <th data-field="no_disponible" aria-sort="none" tabindex="0">Teléfono no disponible</th>
+            <th data-field="buzon" aria-sort="none" tabindex="0">Buzón</th>
+            <th data-field="solo_lp" aria-sort="none" tabindex="0">Solo Local Presence</th>
+            <th data-field="otras" aria-sort="none" tabindex="0">Otras</th>
+            </tr></thead>
+            <tbody data-draw="t_act_nc"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CRM -->
   <section class="tab" id="crm" role="tabpanel" aria-label="CRM pregrado" hidden>
     <p class="say">Cruce de las llamadas salientes con el CRM (HubSpot) para el pipeline <b data-draw="crm_pipe_nombre">—</b>. Cada número llamado se busca en el CRM con cualquier formato del teléfono, y se muestra cómo está su negocio <b>hoy</b>, aunque la llamada sea de días pasados. Los números que no aparecen en el CRM se cuentan con el equipo de <span data-draw="crm_equipo_nombre">—</span>. <span data-draw="crm_sync">—</span> <span data-draw="crm_otros"></span></p>
@@ -772,8 +855,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="datos.js?v=202612010839"></script>
 <script src="crm.js?v=202612010839"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=19" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=19"></script>
-<script src="crm_panel.js?v=19"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=20" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=20"></script>
+<script src="crm_panel.js?v=20"></script>
 </body>
 </html>

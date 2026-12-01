@@ -51,7 +51,11 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 - **Efectiva:** conectada y con cualquier etiqueta que diga "Contactado" (incluye "no puede hablar" y "Mensaje con familiar/conocido"), sin importar la duración.
 - **% automáticas** = automáticas / llamadas. **Eficiencia** = efectivas / llamadas (siempre sobre todas las llamadas). Cada tabla termina con una fila **Total** (suma de las filas con los filtros puestos; los porcentajes se recalculan con esos totales) y una fila **Promedio** (total / número de filas).
 - **Semanas:** de lunes a domingo; la semana 1 empieza el 12 de octubre de 2026. **Núcleos:** periodos de dos meses desde el 12 de octubre.
-- **Equipos:** Posgrados son Lina Beleno y Ana Isabel Zambrano Avendano; el resto, Pregrados. Bleidys Torres y Karina Hernandez no se incluyen: están en la lista `EXCLUIR` de `actualizar_datos.py`.
+- **Equipos:** Posgrados son Lina Beleno y Ana Isabel Zambrano Avendano; Activadoras son Maria Pacheco, Alison Villalba y Katherine Garay (lista `ACTIVADORAS` de `actualizar_datos.py`, se reconocen aunque el nombre venga con tilde o con segundo apellido); el resto, Pregrados. Bleidys Torres y Karina Hernandez no se incluyen: están en la lista `EXCLUIR` de `actualizar_datos.py`.
+
+## Pestaña Activadoras
+
+Muestra solo las llamadas de las activadoras: tarjetas, gráficos por día, tabla por activadora, por hora y no conectadas. Sus llamadas no se cuentan en Salientes, No conectadas, Por hora, Rellamadas, Semana a semana ni en las pestañas CRM. Mientras no haya llamadas suyas en los datos, la pestaña muestra un aviso y se llena sola al cargar el Excel.
 
 ## Pestañas CRM pregrado y CRM posgrado
 

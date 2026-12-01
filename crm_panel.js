@@ -98,7 +98,7 @@ dash.calc('crm_filtro', {
   inputs: ['crm_todas'], title: 'Llamadas a leads del pipeline de la pestaña (o que no están en el CRM, del equipo de la pestaña), con tipo de lead y canal',
   fn: t => {
     const p = dash.params(), P = crmPipe(), E = crmTab().equipo, extra = p.crm_tipo || p.crm_canal;
-    return t.filter(r => r.neg >= 0 ? (r.pipeline === P && enFiltroLead(r, p)) : (r.neg === -1 && !extra && r.equipo === E));
+    return t.filter(r => r.equipo !== 'Activadoras' && (r.neg >= 0 ? (r.pipeline === P && enFiltroLead(r, p)) : (r.neg === -1 && !extra && r.equipo === E)));
   }
 });
 function medirCrm(rows) {
@@ -577,13 +577,20 @@ const INTENTO_TXT = {1: '1.er intento', 2: '2.º intento', 3: '3.er intento', 4:
 const GRUPO_AIR = {
   equipos_s: (r, x) => r.equipo === x.equipo, asesoras_s: (r, x) => r.asesora === x.asesora, nc_asesora: (r, x) => r.asesora === x.asesora,
   horas_s: (r, x) => `${String(r.hora).padStart(2, '0')}:00` === x.hora, intentos_s: (r, x) => INTENTO_TXT[r.intento] === x.intento,
-  semanas_s: (r, x) => `Semana ${semanaDe(r.fecha)}` === x.semana
+  semanas_s: (r, x) => `Semana ${semanaDe(r.fecha)}` === x.semana,
+  act_asesoras: (r, x) => r.asesora === x.asesora, act_nc: (r, x) => r.asesora === x.asesora,
+  act_horas: (r, x) => `${String(r.hora).padStart(2, '0')}:00` === x.hora
 };
 // Mismos filtros de arriba; Semana a semana no usa los de fecha ni semanas (igual que su tabla)
 function filtroAir(rows, id) {
   const p = dash.params(), sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
-  const conFecha = id !== 'semanas_s';
-  return rows.filter(r => (!conFecha || ((!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) && (!sem.length || sem.includes(semanaDe(r.fecha))))) &&
+  const conFecha = id !== 'semanas_s', act = id.startsWith('act_');
+  if (act) {  // pestaña Activadoras: solo ellas; el filtro de asesoras cuenta si se marcó alguna activadora
+    const propias = new Set(rows.filter(r => r.equipo === 'Activadoras').map(r => r.asesora)), asAct = as.filter(a => propias.has(a));
+    return rows.filter(r => r.equipo === 'Activadoras' && (!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) &&
+      (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!asAct.length || asAct.includes(r.asesora)));
+  }
+  return rows.filter(r => r.equipo !== 'Activadoras' && (!conFecha || ((!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) && (!sem.length || sem.includes(semanaDe(r.fecha))))) &&
     (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
 }
 function marcarClic(td, fila, campo, id) {
