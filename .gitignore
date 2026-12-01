@@ -12,3 +12,5 @@ crm_no_encontrados.csv
 crm_leads_sin_llamar.csv
 crm_leads_saturados.csv
 crm_privado.js
+# Registro local de los Excel ya cargados (lo usa la tarea programada)
+excel_cargados.txt
