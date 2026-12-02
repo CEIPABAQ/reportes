@@ -309,9 +309,11 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     det['p_nombre'] = nom.where(nom != '', det.p_negocio.map(nombre_de))
     det['activo'] = ~det.pipeline.str.startswith('Archivo')
 
-    # Un negocio por número: primero los activos, y entre ellos el más reciente
-    neg = indice.merge(det[['id', 'activo', 'creado']], on='id')
-    neg = neg.sort_values(['activo', 'creado'], ascending=[False, False]).drop_duplicates('hash')
+    # Un negocio por número: primero el de los pipelines del panel (Pregrado Barranquilla, Especializaciones),
+    # luego los activos, y entre ellos el más reciente
+    neg = indice.merge(det[['id', 'activo', 'creado', 'pipeline']], on='id')
+    neg['del_panel'] = neg.pipeline.isin(PIPELINES_IDS.keys())
+    neg = neg.sort_values(['del_panel', 'activo', 'creado'], ascending=[False, False, False]).drop_duplicates('hash')
 
     ll = llamadas[['t', 'f', 'h', 'ti', 'i', 'p', 'user', 'c', 'customer number']].rename(columns={'customer number': 'hash'}).copy()
     ll = ll.sort_values('t').reset_index(drop=True)
@@ -376,8 +378,14 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
         orden = fichas[col].value_counts().index.tolist(); dims[col] = orden
         fichas[col + '_i'] = fichas[col].map({v: k for k, v in enumerate(orden)})
     fichas['fc'] = fichas.creado.dt.strftime('%Y-%m-%d %H:%M').fillna('')
+    # Otros pipelines donde está el mismo número (solo el nombre del pipeline, sin datos del cliente)
+    otros_neg = indice.merge(det[['id', 'pipeline']], on='id').rename(columns={'id': 'id_o', 'pipeline': 'pipeline_o'})
+    pares = indice[indice.id.isin(fichas.id)].merge(otros_neg, on='hash').merge(fichas[['id', 'pipeline']], on='id')
+    pares = pares[(pares.id_o != pares.id) & (pares.pipeline_o != pares.pipeline)]
+    tambien = pares.groupby('id').pipeline_o.agg(lambda s: ' · '.join(sorted(set(s))))
+    fichas['tambien'] = fichas.id.map(tambien).fillna('')
     fcols = ['id', 'pipeline_i', 'etapa_i', 'canal_i', 'activador_i', 'dueno_i', 'actividad_i', 'programa_i', 'campana_i',
-             'tipo_i', 'modalidad_i', 'jornada_i', 'fc', 'contactado', 'cita', 'inscripcion', 'ne', 'stock', 'evento', 'fuente']
+             'tipo_i', 'modalidad_i', 'jornada_i', 'fc', 'contactado', 'cita', 'inscripcion', 'ne', 'stock', 'evento', 'fuente', 'tambien']
 
     # Leads de los pipelines del panel creados en la base: si alguien los ha llamado y si siguen abiertos
     lds = leads[leads.id.isin(neg_i)].copy()

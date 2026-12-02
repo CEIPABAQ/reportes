@@ -18,13 +18,16 @@ function crmNegocios() {
   const C = window.CRM;
   if (!C || !C.negocios) return (crmNeg = []);
   const de = (arr, i) => (i === '' || i == null || i < 0 || !arr) ? null : arr[i];
+  const iT = (C.negocios.columnas || []).indexOf('tambien');  // otros pipelines donde está el mismo número
   crmNeg = C.negocios.filas.map((r, k) => {
     const n = {k, id: String(r[0]), pipeline: de(C.pipelines, r[1]), etapa: de(C.etapas, r[2]), canal: de(C.canales, r[3]),
       activador: de(C.activadores, r[4]), dueno: de(C.duenos, r[5]), actividad: de(C.actividades, r[6]), programa: de(C.programas, r[7]),
       campana: de(C.campanas, r[8]), tipo: de(C.tipos, r[9]), modalidad: de(C.modalidades, r[10]), jornada: de(C.jornadas, r[11]),
       creado: r[12] || '', contactado: r[13] || '', cita: r[14] || '', inscripcion: r[15] || '', ne: r[16] || '',
-      stock: r[17] || '', evento: r[18] || '', fuente: r[19] || ''};
+      stock: r[17] || '', evento: r[18] || '', fuente: r[19] || '', tambien: iT >= 0 ? (r[iT] || '') : ''};
     n.fecha = n.creado.slice(0, 10);
+    // En la lista solo se marcan los pipelines activos; los de archivo (periodos pasados) se ven en la ficha
+    n.tambienActivo = n.tambien.split(' · ').filter(x => x && !x.startsWith('Archivo')).join(' · ');
     n.hitos = (n.contactado ? 1 : 0) | (n.cita ? 2 : 0) | (n.inscripcion ? 4 : 0) | (n.ne ? 8 : 0);
     return n;
   });
@@ -718,7 +721,8 @@ function dibujarLista() {
   dlg.querySelector('.f-titulo').textContent = L.titulo;
   const vis = leadsVisibles();
   dlg.querySelector('.f-sub').textContent = `${n0(vis.length)} ${vis.length === 1 ? 'lead' : 'leads'}${vis.length !== L.leads.length ? ` de ${n0(L.leads.length)}` : ''} · estado de HubSpot al ${fLargo(hoyCrm())}` +
-    (PRIV() ? '' : ' · sin datos personales en esta copia del panel') + (L.nota ? ` · ${L.nota}` : '');
+    (PRIV() ? '' : ' · sin datos personales en esta copia del panel') + (L.nota ? ` · ${L.nota}` : '') +
+    (() => { const t = vis.filter(l => l.n.tambienActivo).length; return t ? ` · ${n0(t)} ${t === 1 ? 'está' : 'están'} también en otro pipeline` : ''; })();
   // Chips: tipo de lead y las etapas más comunes
   const cuenta = (k) => { const m = new Map(); L.leads.forEach(l => m.set(l.n[k], (m.get(l.n[k]) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
   const chips = dlg.querySelector('.f-chips'); chips.replaceChildren();
@@ -740,7 +744,7 @@ function dibujarLista() {
     const btn = el('button', {type: 'button', class: 'expandir', 'aria-expanded': abierto ? 'true' : 'false',
       onclick: () => { abierto ? L.abierto.delete(n.k) : L.abierto.add(n.k); dibujarLista(); }}, `${abierto ? '▾' : '▸'} ${nombre}`);
     tb.appendChild(el('tr', {class: abierto ? 'abierta' : ''},
-      el('td', {'data-label': 'Nombre del negocio'}, btn),
+      el('td', {'data-label': 'Nombre del negocio'}, btn, n.tambienActivo ? el('span', {class: 'f-tamb', text: `También en: ${n.tambienActivo}`}) : null),
       el('td', {'data-label': 'ID del negocio'}, el('a', {href: enlaceHubspot(n.id), target: '_blank', rel: 'noopener', title: 'Abrir el negocio en HubSpot', text: n.id})),
       el('td', {'data-label': 'Etapa', text: n.etapa || '—'}),
       el('td', {'data-label': 'Canal', text: n.canal || '—'}),
@@ -762,7 +766,7 @@ function fichaLead(n, p) {
     dato('Canal', n.canal), dato('Actividad de ingreso', n.actividad), dato('Activador', n.activador),
     dato('Campaña UTM', n.campana), dato('Fuente / medio', n.fuente), dato('Tipo de lead', n.tipo + (n.stock && n.tipo === 'Stock' ? ` (${n.stock})` : ''))));
   caja.appendChild(el('div', {class: 'f-bloque'}, el('h4', {text: 'Quién lo tiene'}),
-    dato('Propietaria', n.dueno), dato('Pipeline', n.pipeline), dato('Creado en HubSpot', n.creado ? `${fA(n.creado)} ${n.creado.slice(11)}` : '—'),
+    dato('Propietaria', n.dueno), dato('Pipeline', n.pipeline), n.tambien ? dato('También en', n.tambien) : null, dato('Creado en HubSpot', n.creado ? `${fA(n.creado)} ${n.creado.slice(11)}` : '—'),
     dato('ID del negocio', n.id)));
   caja.appendChild(el('div', {class: 'f-bloque'}, el('h4', {text: 'Cómo va'}),
     dato('Etapa', n.etapa), dato('Programa', n.programa), dato('Modalidad', n.modalidad), dato('Jornada', n.jornada),

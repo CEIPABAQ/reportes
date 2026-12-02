@@ -234,6 +234,7 @@ body{font-family:var(--font-anthropic-sans);font-size:14px;line-height:1.4;color
 .pa .f-llamadas .conect{color:#46668a}
 .pa .f-llamadas .efec{color:#2f6b3a;font-weight:600}
 .pa .f-obs{margin:0;white-space:pre-wrap;line-height:1.5;font-size:13px}
+.pa .f-tamb{display:block;margin-top:2px;padding-left:1.2em;font-size:12px;font-weight:400;color:var(--color-fg-muted)}
 .pa .f-nota{margin:0;color:var(--color-fg-muted);font-size:13px}
 .pa .f-acciones{grid-column:1/-1;display:flex;gap:var(--cds-gap-md);align-items:center}
 .pa .f-acciones a{color:#46668a;font-weight:600}
