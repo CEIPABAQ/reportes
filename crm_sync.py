@@ -339,6 +339,13 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     ll['neg'] = ll.id.map(neg_i)
     ll.loc[ll.en_crm & ll.neg.isna(), 'neg'] = -2
     ll['neg'] = ll.neg.fillna(-1).astype(int)
+    # op: pipeline del negocio de los números que están en el CRM pero fuera de los pipelines del panel
+    # (índice a 'otros_pipelines'; -1 en los demás). Solo el nombre del pipeline, sin datos del cliente.
+    otros = ll.loc[ll.neg == -2, 'pipeline'].fillna('(sin pipeline)')
+    otros_pipelines = otros.value_counts().index.tolist()
+    ll['op'] = -1
+    ll.loc[ll.neg == -2, 'op'] = otros.map({v: k for k, v in enumerate(otros_pipelines)})
+    ll['op'] = ll.op.astype(int)
 
     ll['propia'] = -1
     ll.loc[ll.en_crm, 'propia'] = 0
@@ -360,7 +367,7 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     ll['num'] = pd.factorize(ll.hash)[0]
     ll['ai'] = ll.user.map({a: k for k, a in enumerate(asesoras)})
     ll['ci'] = ll.c.map({'no': 0, 'auto': 1, 'efec': 2})
-    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo', 'i', 'p']
+    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo', 'i', 'p', 'op']
     g = ll.groupby(cols).size().reset_index(name='n')
 
     # Fichas: categorías como índices a listas, fechas como texto
@@ -385,7 +392,7 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
         'sincronizado': local.strftime('%Y-%m-%d %H:%M'),
         'portal': str(portal or ''),
         'columnas': cols + ['llamadas'], 'filas': g.values.tolist(),
-        'pipelines': dims['pipeline'], 'etapas': dims['etapa'], 'canales': dims['canal'], 'activadores': dims['activador'],
+        'pipelines': dims['pipeline'], 'otros_pipelines': otros_pipelines, 'etapas': dims['etapa'], 'canales': dims['canal'], 'activadores': dims['activador'],
         'duenos': dims['dueno'], 'actividades': dims['actividad'], 'programas': dims['programa'], 'campanas': dims['campana'],
         'tipos': dims['tipo'], 'modalidades': dims['modalidad'], 'jornadas': dims['jornada'],
         'tramos': TRAMOS, 'cargas_masivas': sorted(str(d) for d in masivos if pd.Timestamp(d) >= INICIO_BASE),

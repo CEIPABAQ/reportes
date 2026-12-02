@@ -38,11 +38,12 @@ function crmCargar() {
   const N = crmNegocios();
   // columnas: f, h, ai, ci, ti, neg, num, propia, tramo, i (intento), p (primer contacto), llamadas
   const ix = Object.fromEntries((C.columnas || []).map((c, i) => [c, i]));
-  const iI = ix.i, iP = ix.p, iL = ix.llamadas != null ? ix.llamadas : 9;
+  const iI = ix.i, iP = ix.p, iO = ix.op, iL = ix.llamadas != null ? ix.llamadas : 9, OP = C.otros_pipelines || [];
   crmFilas = C.filas.map(r => {
     const n = r[5] >= 0 ? N[r[5]] : null, a = A[r[2]];
     return {fecha: r[0], hora: r[1], asesora: a ? a.nombre : '—', equipo: a ? a.equipo : '—', clase: r[3], tip: T[r[4]] || '—',
       neg: r[5], num: r[6], propia: r[7], tramo: r[8], llamadas: r[iL], intento: iI != null ? r[iI] : null, pc: iP != null ? r[iP] : null,
+      otroPipe: r[5] === -2 ? (iO != null && r[iO] >= 0 ? OP[r[iO]] : '(otro pipeline)') : null,
       pipeline: n ? n.pipeline : (r[5] === -2 ? '(otro pipeline)' : null), etapa: n ? n.etapa : null, canal: n ? n.canal : null,
       activador: n ? n.activador : null, dueno: n ? n.dueno : null, actividad: n ? n.actividad : null, programa: n ? n.programa : null,
       campana: n ? n.campana : null, tipo: n ? n.tipo : null, hitos: n ? n.hitos : 0};
@@ -617,6 +618,15 @@ function abrirListaAir(td) {
   const rows = filtroAir(crmCargar(), id).filter(r => GRUPO_AIR[id](r, fila) && COL_AIR[campo](r));
   const leads = leadsDeFila(conFilas({}, rows)).sort((a, b) => b.llamadas - a.llamadas || (b.n.creado || '').localeCompare(a.n.creado || ''));
   const nums = new Set(rows.map(r => r.num)), fuera = new Set(rows.filter(r => r.neg < 0).map(r => r.num));
+  // Desglose de los que no se listan: pipeline al que apunta cada número, y cuántos no están en el CRM
+  const porPipe = new Map(), sinCrm = new Set();
+  rows.forEach(r => {
+    if (r.neg === -1) sinCrm.add(r.num);
+    else if (r.neg === -2) { if (!porPipe.has(r.otroPipe)) porPipe.set(r.otroPipe, new Set()); porPipe.get(r.otroPipe).add(r.num); }
+  });
+  const partes = [...porPipe].sort((a, b) => b[1].size - a[1].size).map(([p, s]) => `${p} (${n0(s.size)})`);
+  const detalle = [partes.length ? `en otros pipelines: ${partes.join(', ')}` : '', sinCrm.size ? `no están en el CRM: ${n0(sinCrm.size)}` : '']
+    .filter(Boolean).join(' · ');
   const sec = td.closest('section.tab');
   const pest = sec ? (sec.getAttribute('aria-label') || '') : '';
   const bloque = td.closest('.tw') ? td.closest('.tw').parentElement : null;
@@ -624,7 +634,7 @@ function abrirListaAir(td) {
   const claveGrupo = Object.keys(fila).find(k => typeof fila[k] === 'string');
   lista_ = {titulo: `${claveGrupo ? fila[claveGrupo] : 'Todos'} · ${col ? col.textContent.trim().toLowerCase() : 'llamadas'}`,
     contexto: `${pest}${titulo ? ' · ' + titulo.textContent.trim() : ''}`,
-    nota: fuera.size ? `${n0(fuera.size)} de ${n0(nums.size)} números no se listan: son de otros pipelines o no están en el CRM` : '',
+    nota: fuera.size ? `${n0(fuera.size)} de ${n0(nums.size)} números no se listan · ${detalle}` : '',
     leads, base: 'llamadas', filtro: {q: '', tipo: '', etapa: ''}, mostrar: 50, abierto: new Set()};
   dibujarLista();
   const dlg = document.getElementById('ficha');
