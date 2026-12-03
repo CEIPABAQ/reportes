@@ -48,6 +48,8 @@ def es_activadora(nombre):
 def equipo_de(nombre):
     return 'Activadoras' if es_activadora(nombre) else ('Posgrados' if nombre in POSGRADOS else 'Pregrados')
 EXCLUIR = {'Bleidys Torres', 'Karina Hernandez'}  # no entran en los reportes
+# Nombres mal escritos en Aircall: se corrigen al leer, antes de asignar equipo y cruzar con el CRM
+CORREGIR_NOMBRES = {'Alison Villlalba': 'Alison Villalba'}
 
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +84,7 @@ def leer(paths):
     df.to_csv(HISTORIAL, index=False, compression='gzip')
     excluidas = int(df.user.isin(EXCLUIR).sum())
     df = df[~df.user.isin(EXCLUIR)].copy()
+    df['user'] = df.user.replace(CORREGIR_NOMBRES)
     return df, repetidas, excluidas
 
 
