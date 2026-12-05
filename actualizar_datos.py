@@ -17,6 +17,9 @@ crm.js queda como estaba. Con --sin-crm se salta el cruce.
 
 Reglas: conectada = answered Yes; efectiva = conectada con cualquier etiqueta que diga
 "Contactado" (incluye "no puede hablar" y "familiar"), sin importar la duración.
+Llamadas de campaña (etiqueta "Outbound Campaign") que la asesora no tipificó: cuentan como
+efectivas si se contestaron y duraron CAMPANA_SEG segundos o más en conversación (sin el timbre).
+Si la asesora sí puso una tipificación (Cuelga, Sin contestar, Contactado...), manda esa.
 Posgrados: Lina Beleno y Ana Isabel Zambrano Avendano; el resto, Pregrados.
 No se incluye a quien esté en EXCLUIR (por ejemplo, coordinadoras).
 """
@@ -56,7 +59,9 @@ CARPETA = os.path.dirname(os.path.abspath(__file__))
 # Historial acumulado de todas las llamadas cargadas. Es local: está en .gitignore y no se sube.
 # Guarda solo las columnas que usa el panel y el número del cliente cifrado (sha256).
 HISTORIAL = os.path.join(CARPETA, 'historial_llamadas.csv.gz')
-COLUMNAS = ['call id (internal)', 'call start time', 'answered', 'tags', 'direction', 'user', 'customer number']
+COLUMNAS = ['call id (internal)', 'call start time', 'answered', 'tags', 'direction', 'user', 'customer number', 'duration (in call)']
+CAMPANA = 'Outbound Campaign'
+CAMPANA_SEG = 30  # segundos en conversación para que una llamada de campaña sin tipificar cuente como efectiva
 
 
 NUMEROS_REALES = {}  # cifrado -> número real, solo de los Excel de esta corrida (para la lista local de no encontrados)
@@ -94,6 +99,10 @@ def construir(df):
     df['y'] = df.answered.eq('Yes')
     tg = df.tags.fillna('')
     eff = df.y & tg.str.contains('Contactado')
+    # Campaña sin tipificar: solo trae "Outbound Campaign" (y quizá "Local Presence"); se decide por la duración
+    sin_tip = tg.map(lambda t: not [x for x in (s.strip() for s in t.split(',')) if x and x not in (CAMPANA, 'Local Presence')])
+    dur = pd.to_numeric(df.get('duration (in call)'), errors='coerce').fillna(0) if 'duration (in call)' in df else 0
+    eff = eff | (df.y & tg.str.contains(CAMPANA) & sin_tip & (dur >= CAMPANA_SEG))
     df['c'] = 'no'; df.loc[df.y, 'c'] = 'auto'; df.loc[eff, 'c'] = 'efec'
     def tip(t):
         p = [x.strip() for x in str(t).split(',') if x.strip() and x.strip() != 'Local Presence']
