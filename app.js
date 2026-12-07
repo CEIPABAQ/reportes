@@ -75,11 +75,12 @@ const lista = v => Array.isArray(v) ? v.map(String) : (v != null && v !== '' ? [
 dash.loader('llamadas', {
   description: 'Convierte el archivo compacto en filas: cada fila es un grupo de llamadas con la misma fecha, hora, asesora, dirección, clase, tipificación e intento.',
   fn: ({answer}) => {
-    const A = answer.asesoras, T = answer.tipificaciones;
+    const A = answer.asesoras, T = answer.tipificaciones, CA = answer.campanas || [];
     const clase = {no: 'No contestada', auto: 'Automática', efec: 'Efectiva'};
     return {
-      columns: ['fecha', 'hora', 'asesora', 'equipo', 'direccion', 'clase', 'tipificacion', 'intento', 'primer_contacto', 'llamadas'],
-      rows: answer.filas.map(r => ({fecha: r[0], hora: r[1], asesora: A[r[2]].nombre, equipo: A[r[2]].equipo, direccion: r[3] === 's' ? 'Saliente' : 'Entrante', clase: clase[r[4]], tipificacion: T[r[5]], intento: r[6], primer_contacto: r[7], llamadas: r[8]}))
+      columns: ['fecha', 'hora', 'asesora', 'equipo', 'direccion', 'clase', 'tipificacion', 'intento', 'primer_contacto', 'llamadas', 'campana', 'segundos'],
+      rows: answer.filas.map(r => ({fecha: r[0], hora: r[1], asesora: A[r[2]].nombre, equipo: A[r[2]].equipo, direccion: r[3] === 's' ? 'Saliente' : 'Entrante', clase: clase[r[4]], tipificacion: T[r[5]], intento: r[6], primer_contacto: r[7], llamadas: r[8],
+        campana: r[9] != null && r[9] >= 0 ? CA[r[9]] : null, segundos: r[10] || 0}))
     };
   }
 });
@@ -530,7 +531,7 @@ dash.draw('cal', el => {
 });
 
 /* ---------- Pestañas ---------- */
-const TABS = ['salientes', 'no-conectadas', 'entrantes', 'por-hora', 'mapa-calor', 'rellamadas', 'semana-a-semana', 'evolucion', 'activadoras', 'crm-pregrado', 'crm-posgrado'];
+const TABS = ['salientes', 'no-conectadas', 'entrantes', 'por-hora', 'mapa-calor', 'rellamadas', 'semana-a-semana', 'evolucion', 'activadoras', 'campanas', 'crm-pregrado', 'crm-posgrado'];
 const hashInicial = (location.hash || '').slice(1) === 'crm' ? 'crm-pregrado' : (location.hash || '').slice(1);  // enlaces viejos a #crm
 let tabActual = TABS.includes(hashInicial) ? hashInicial : 'salientes';
 function mostrar(id) {
@@ -554,7 +555,7 @@ document.querySelectorAll('.pa table').forEach(tabla => {
   const nombre = tb.dataset.draw;
   tabla.querySelectorAll('th[aria-sort]').forEach(th => {
     const ordenar = () => {
-      const k = th.dataset.field, texto = ['asesora', 'equipo', 'hora', 'intento', 'hora_conect', 'hora_efec', 'semana', 'fechas', 'pipeline', 'canal', 'etapa', 'activador', 'dueno', 'tramo', 'actividad', 'grupo', 'en_aircall', 'tipo'].includes(k);
+      const k = th.dataset.field, texto = ['asesora', 'equipo', 'hora', 'intento', 'hora_conect', 'hora_efec', 'semana', 'fechas', 'pipeline', 'canal', 'etapa', 'activador', 'dueno', 'tramo', 'actividad', 'grupo', 'en_aircall', 'tipo', 'campana', 'fechas', 'franja', 'resultado'].includes(k);
       const actual = orden[nombre];
       const dir = actual && actual.k === k ? (actual.dir === 'desc' ? 'asc' : 'desc') : (texto ? 'asc' : 'desc');
       orden[nombre] = {k, dir};

@@ -48,7 +48,7 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 ## Reglas de clasificación
 
 - **Automática (antes "conectada"):** Aircall la marca como contestada (`answered = Yes`). Incluye buzón y mensajes de la operadora.
-- **Efectiva:** conectada y con cualquier etiqueta que diga "Contactado" (incluye "no puede hablar" y "Mensaje con familiar/conocido"), sin importar la duración. Excepción, llamadas de campaña: si solo traen la etiqueta "Outbound Campaign" (la asesora no las tipificó), cuentan como efectivas cuando se contestaron y duraron 30 segundos o más en conversación, sin contar el timbre (`CAMPANA_SEG` en `actualizar_datos.py`). Si la asesora sí las tipificó, manda su etiqueta.
+- **Efectiva:** conectada y con cualquier etiqueta que diga "Contactado" (incluye "no puede hablar" y "Mensaje con familiar/conocido"), sin importar la duración. Excepción, llamadas de campaña: si solo traen la etiqueta "Outbound Campaign" (la asesora no las tipificó), cuentan todas como conectadas (automáticas), aunque Aircall no las marque como contestadas, y como efectivas cuando duraron más de 10 segundos en conversación, sin contar el timbre (`CAMPANA_SEG` en `actualizar_datos.py`). Si la asesora sí las tipificó, manda su etiqueta.
 - **% automáticas** = automáticas / llamadas. **Eficiencia** = efectivas / llamadas (siempre sobre todas las llamadas). Cada tabla termina con una fila **Total** (suma de las filas con los filtros puestos; los porcentajes se recalculan con esos totales) y una fila **Promedio** (total / número de filas).
 - **Semanas:** de lunes a domingo; la semana 1 empieza el 12 de octubre de 2026. **Núcleos:** periodos de dos meses desde el 12 de octubre.
 - **Equipos:** Posgrados son Lina Beleno y Ana Isabel Zambrano Avendano; Activadoras son Maria Pacheco, Alison Villalba y Katherine Garay (lista `ACTIVADORAS` de `actualizar_datos.py`, se reconocen aunque el nombre venga con tilde o con segundo apellido); el resto, Pregrados. Bleidys Torres y Karina Hernandez no se incluyen: están en la lista `EXCLUIR` de `actualizar_datos.py`.
@@ -56,6 +56,10 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 ## Pestaña Activadoras
 
 Muestra solo las llamadas de las activadoras: tarjetas, gráficos por día, tabla por activadora, por hora y no conectadas. Sus llamadas no se cuentan en Salientes, No conectadas, Por hora, Rellamadas, Semana a semana ni en las pestañas CRM. Mientras no haya llamadas suyas en los datos, la pestaña muestra un aviso y se llena sola al cargar el Excel.
+
+## Pestaña Campañas
+
+Compara las campañas de Aircall (columna `outbound campaign` del Excel; el historial la guarda y `campanas.js` dibuja la pestaña). Usa los filtros de arriba y un filtro propio para marcar campañas. Trae tarjetas, un ranking contra las llamadas sin campaña del mismo periodo (eficiencia, efectivas / automáticas, % automáticas, duración promedio, sin tipificar o llamadas), el resumen por campaña, la tabla asesora × campaña y el detalle de la campaña elegida (por asesora, por hora y cómo terminaron las llamadas). Toda cifra abre la lista de leads, como en las pestañas CRM. Las campañas con menos de 20 llamadas (`CAMP_MIN`) no salen en las tablas salvo que se marquen en el filtro. "Sin tipificar" son las automáticas que solo traen la etiqueta Outbound Campaign; si la asesora puso otra tipificación, manda esa aunque venga después de la etiqueta de campaña.
 
 ## Pestañas CRM pregrado y CRM posgrado
 

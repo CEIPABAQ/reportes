@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
 <div class="pa-fondo">
@@ -86,6 +86,7 @@
     <button type="button" role="tab" data-tab="semana-a-semana" aria-selected="false">Semana a semana</button>
     <button type="button" role="tab" data-tab="evolucion" aria-selected="false">Rendimiento</button>
     <button type="button" role="tab" data-tab="activadoras" aria-selected="false">Activadoras</button>
+    <button type="button" role="tab" data-tab="campanas" aria-selected="false">Campañas</button>
     <button type="button" role="tab" data-tab="crm-pregrado" aria-selected="false">CRM pregrado</button>
     <button type="button" role="tab" data-tab="crm-posgrado" aria-selected="false">CRM posgrado</button>
   </div>
@@ -541,6 +542,136 @@
     </div>
   </section>
 
+  <section class="tab" id="campanas" role="tabpanel" aria-label="Campañas" hidden>
+    <p class="say">Llamadas que se hicieron dentro de una campaña de Aircall (columna <i>outbound campaign</i>), para comparar cuál rinde más. Usa los filtros de arriba (fecha, semanas, núcleos, equipos y asesoras) y, si quieres, marca solo algunas campañas. Las campañas se comparan con las llamadas sin campaña del mismo periodo. Haz clic en una cifra para ver los leads.</p>
+    <p class="nota-clic" data-draw="camp_aviso" hidden>—</p>
+    <div class="seg-fila"><span>Campañas</span>
+      <div class="ctl ms" id="ctl-camp">
+        <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="camp_label">Todas las campañas</span> ▾</button>
+        <div class="pop ms-pop" hidden>
+          <div class="ms-list" data-draw="camp_opciones" role="group" aria-label="Campañas"></div>
+          <div class="ms-acc"><span>Marca varias para comparar</span><button type="button" data-ms-limpiar="camp">Quitar selección</button></div>
+        </div>
+      </div>
+    </div>
+    <label class="resalte"><input type="checkbox" checked data-resalte> <i aria-hidden="true"></i> Resaltar cifras por debajo del promedio</label>
+    <div class="cards">
+      <div class="card"><span class="k">Llamadas en campañas</span><span class="v" data-draw="n" data-source="camp_kpi" data-field="llamadas" data-row="0">—</span><span class="s">en <b data-draw="n" data-source="camp_kpi" data-field="campanas" data-row="0">—</b> campañas</span></div>
+      <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="camp_kpi" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="camp_kpi" data-field="pct_conect" data-row="0">—</b> de las llamadas</span></div>
+      <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="camp_kpi" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia <b data-draw="p" data-source="camp_kpi" data-field="pct_efec" data-row="0">—</b> · sin campaña <b data-draw="p" data-source="camp_kpi" data-field="ref_pct_efec" data-row="0">—</b></span></div>
+      <div class="card"><span class="k">Automáticas sin tipificar</span><span class="v" data-draw="n" data-source="camp_kpi" data-field="sin_tip" data-row="0">—</span><span class="s"><b data-draw="p" data-source="camp_kpi" data-field="pct_sin_tip" data-row="0">—</b> de las automáticas</span></div>
+    </div>
+
+    <div id="camp-ranking">
+      <h2>Comparativo: <span data-draw="camp_m_titulo">Eficiencia</span></h2>
+      <div class="seg-fila"><span>Comparar por</span><div class="seg" id="seg-camp-m" role="group" aria-label="Métrica del comparativo">
+        <button type="button" data-cm="pct_efec" aria-pressed="true">Eficiencia</button>
+        <button type="button" data-cm="efec_conect" aria-pressed="false">Efectivas / automáticas</button>
+        <button type="button" data-cm="pct_conect" aria-pressed="false">% automáticas</button>
+        <button type="button" data-cm="dur_prom" aria-pressed="false">Duración promedio</button>
+        <button type="button" data-cm="pct_sin_tip" aria-pressed="false">Sin tipificar</button>
+        <button type="button" data-cm="llamadas" aria-pressed="false">Llamadas</button>
+      </div></div>
+      <div class="camp-rank" data-draw="ch_camp_rank" role="group" aria-label="Ranking de campañas">—</div>
+    </div>
+
+    <div id="camp-resumen">
+      <h2>Resumen por campaña</h2>
+      <div class="tw">
+        <table class="ancha" data-source="camp_tabla" data-row-key="campana">
+          <thead><tr>
+            <th data-field="campana" aria-sort="none" tabindex="0">Campaña</th>
+            <th data-field="fechas" aria-sort="none" tabindex="0">Fechas</th>
+            <th data-field="dias" aria-sort="none" tabindex="0">Días</th>
+            <th data-field="asesoras" aria-sort="none" tabindex="0">Asesoras</th>
+            <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+            <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
+            <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
+            <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+            <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
+            <th data-field="efec_conect" aria-sort="none" tabindex="0">Efectivas / automáticas</th>
+            <th data-field="dur_prom" aria-sort="none" tabindex="0">Duración promedio</th>
+            <th data-field="sin_tip" aria-sort="none" tabindex="0">Sin tipificar</th>
+            <th data-field="pct_sin_tip" aria-sort="none" tabindex="0">% sin tipificar</th>
+          </tr></thead>
+          <tbody data-draw="t_camp_tabla"></tbody>
+        </table>
+      </div>
+      <p class="nota-reco" data-draw="camp_ref_texto">—</p>
+      <p class="cap">Duración promedio: segundos en conversación por llamada automática. "Sin tipificar": llamadas en las que la asesora no eligió ninguna tipificación (solo quedó la etiqueta Outbound Campaign). Todas cuentan como automáticas, aunque Aircall no las marque como contestadas, y las de más de 10 segundos en conversación cuentan como efectivas. Por eso el % de automáticas de una campaña sale muy alto: compara mejor con la eficiencia. En las columnas de sin tipificar se resaltan las que quedan por encima del promedio.</p>
+    </div>
+
+    <div id="camp-matriz">
+      <h2>Asesora × campaña</h2>
+      <p class="say">Eficiencia de cada asesora en cada campaña (efectivas / llamadas). En negrita, la mejor de cada campaña con 5 llamadas o más; en rosa, las que quedan por debajo de toda la campaña. Haz clic en una cifra para ver los leads que llamó esa asesora en esa campaña.</p>
+      <div class="tw"><table class="ancha camp-mx" data-draw="t_camp_matriz"></table></div>
+    </div>
+
+    <div id="camp-detalle">
+      <h2>Detalle de la campaña: <span data-draw="camp_det_nombre">—</span></h2>
+      <p class="say" data-draw="camp_det_sub">—</p>
+      <div class="seg" data-draw="camp_det_botones" role="group" aria-label="Elegir campaña"></div>
+      <div class="cards" style="margin-top:var(--cds-gap-md)">
+        <div class="card"><span class="k">Llamadas</span><span class="v" data-draw="n" data-source="camp_det_kpi" data-field="llamadas" data-row="0">—</span><span class="s"><b data-draw="n" data-source="camp_det_kpi" data-field="conectadas" data-row="0">—</b> automáticas (<b data-draw="p" data-source="camp_det_kpi" data-field="pct_conect" data-row="0">—</b>)</span></div>
+        <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="camp_det_kpi" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia <b data-draw="p" data-source="camp_det_kpi" data-field="pct_efec" data-row="0">—</b> · <b data-draw="p" data-source="camp_det_kpi" data-field="efec_conect" data-row="0">—</b> de las automáticas</span></div>
+        <div class="card"><span class="k">Duración promedio</span><span class="v" data-draw="seg" data-source="camp_det_kpi" data-field="dur_prom" data-row="0">—</span><span class="s">en conversación, por automática</span></div>
+        <div class="card"><span class="k">Sin tipificar</span><span class="v" data-draw="n" data-source="camp_det_kpi" data-field="sin_tip" data-row="0">—</span><span class="s"><b data-draw="p" data-source="camp_det_kpi" data-field="pct_sin_tip" data-row="0">—</b> de las automáticas</span></div>
+      </div>
+      <div id="camp-det-asesoras" style="margin-top:var(--cds-gap-lg)">
+        <h3>Por asesora</h3>
+        <div class="tw">
+          <table class="ancha" data-source="camp_det_asesoras" data-row-key="asesora">
+            <thead><tr>
+              <th data-field="asesora" aria-sort="none" tabindex="0">Asesora</th>
+              <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+              <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
+              <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
+              <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+              <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
+              <th data-field="efec_conect" aria-sort="none" tabindex="0">Efectivas / automáticas</th>
+              <th data-field="dur_prom" aria-sort="none" tabindex="0">Duración promedio</th>
+              <th data-field="sin_tip" aria-sort="none" tabindex="0">Sin tipificar</th>
+              <th data-field="pct_sin_tip" aria-sort="none" tabindex="0">% sin tipificar</th>
+            </tr></thead>
+            <tbody data-draw="t_camp_det_asesoras"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="duo" style="margin-top:var(--cds-gap-lg)">
+        <div id="camp-det-result">
+          <h3>¿Cómo terminaron las llamadas?</h3>
+          <div class="tw">
+            <table data-source="camp_det_result" data-row-key="resultado">
+              <thead><tr>
+                <th data-field="resultado" aria-sort="none" tabindex="0">Resultado</th>
+                <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+                <th data-field="pct" aria-sort="none" tabindex="0">% de la campaña</th>
+              </tr></thead>
+              <tbody data-draw="t_camp_det_result"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="camp-det-horas">
+          <h3>Por hora</h3>
+          <div class="tw">
+            <table data-source="camp_det_horas" data-row-key="hora">
+              <thead><tr>
+                <th data-field="hora" aria-sort="none" tabindex="0">Hora</th>
+                <th data-field="llamadas" aria-sort="none" tabindex="0">Llamadas</th>
+                <th data-field="conectadas" aria-sort="none" tabindex="0">Automáticas</th>
+                <th data-field="efectivas" aria-sort="none" tabindex="0">Efectivas</th>
+                <th data-field="pct_conect" aria-sort="none" tabindex="0">% automáticas</th>
+                <th data-field="pct_efec" aria-sort="none" tabindex="0">Eficiencia</th>
+              </tr></thead>
+              <tbody data-draw="t_camp_det_horas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mientras una campaña corra un solo día y en una sola franja, su resultado mezcla el efecto de la base con el del horario: la comparación se vuelve confiable a medida que haya más días de campaña.</p>
+    </div>
+  </section>
+
   <!-- CRM -->
   <section class="tab" id="crm" role="tabpanel" aria-label="CRM pregrado" hidden>
     <p class="say">Cruce de las llamadas salientes con el CRM (HubSpot) para el pipeline <b data-draw="crm_pipe_nombre">—</b>. Cada número llamado se busca en el CRM con cualquier formato del teléfono, y se muestra cómo está su negocio <b>hoy</b>, aunque la llamada sea de días pasados. Los números que no aparecen en el CRM se cuentan con el equipo de <span data-draw="crm_equipo_nombre">—</span>. <span data-draw="crm_sync">—</span> <span data-draw="crm_otros"></span></p>
@@ -839,7 +970,7 @@
   <details id="definiciones">
     <summary>Cómo se clasifica cada llamada</summary>
     <p><b>Automática (antes "conectada"):</b> Aircall registró la llamada como contestada (answered = Yes). Incluye buzón, mensajes de la operadora y llamadas cortadas.</p>
-    <p><b>Efectiva:</b> conectada y con cualquier etiqueta que diga "Contactado", incluidas "Contactado no puede hablar" y "Contactado Mensaje con familiar/conocido", sin importar la duración.</p>
+    <p><b>Efectiva:</b> conectada y con cualquier etiqueta que diga "Contactado", incluidas "Contactado no puede hablar" y "Contactado Mensaje con familiar/conocido", sin importar la duración. En campañas, una llamada que la asesora no tipificó (solo trae la etiqueta Outbound Campaign) cuenta siempre como automática, y como efectiva si duró más de 10 segundos en conversación (sin el timbre).</p>
     <p><b>Porcentajes:</b> % automáticas = automáticas / llamadas. Eficiencia = efectivas / llamadas (siempre sobre todas las llamadas, no solo las automáticas).</p>
     <p><b>Entrantes:</b> toda llamada entrante conectada cuenta como efectiva.</p>
     <p><b>Semanas:</b> de lunes a domingo; la semana 1 empieza el 12 de octubre. <b>Núcleos:</b> periodos de dos meses; el núcleo 1 va del 12 de octubre al 11 de diciembre.</p>
@@ -853,10 +984,11 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="datos.js?v=202612070811"></script>
-<script src="crm.js?v=202612070811"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=22" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=22"></script>
-<script src="crm_panel.js?v=22"></script>
+<script src="datos.js?v=202612071618"></script>
+<script src="crm.js?v=202612071618"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=25" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=25"></script>
+<script src="crm_panel.js?v=25"></script>
+<script src="campanas.js?v=25"></script>
 </body>
 </html>
