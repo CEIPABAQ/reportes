@@ -17,9 +17,11 @@ crm.js queda como estaba. Con --sin-crm se salta el cruce.
 
 Reglas: conectada = answered Yes; efectiva = conectada con cualquier etiqueta que diga
 "Contactado" (incluye "no puede hablar" y "familiar"), sin importar la duración.
-Llamadas de campaña (etiqueta "Outbound Campaign") que la asesora no tipificó: cuentan como
-efectivas si se contestaron y duraron CAMPANA_SEG segundos o más en conversación (sin el timbre).
+Llamadas de campaña (etiqueta "Outbound Campaign") que la asesora no tipificó: cuentan todas como
+conectadas (automáticas), aunque Aircall no las marque como contestadas, y como efectivas si duraron
+más de CAMPANA_SEG segundos en conversación (sin el timbre).
 Si la asesora sí puso una tipificación (Cuelga, Sin contestar, Contactado...), manda esa.
+Cada llamada guarda su campaña (columna "outbound campaign") para la pestaña Campañas.
 Posgrados: Lina Beleno y Ana Isabel Zambrano Avendano; el resto, Pregrados.
 No se incluye a quien esté en EXCLUIR (por ejemplo, coordinadoras).
 """
@@ -59,16 +61,16 @@ CARPETA = os.path.dirname(os.path.abspath(__file__))
 # Historial acumulado de todas las llamadas cargadas. Es local: está en .gitignore y no se sube.
 # Guarda solo las columnas que usa el panel y el número del cliente cifrado (sha256).
 HISTORIAL = os.path.join(CARPETA, 'historial_llamadas.csv.gz')
-COLUMNAS = ['call id (internal)', 'call start time', 'answered', 'tags', 'direction', 'user', 'customer number', 'duration (in call)']
+COLUMNAS = ['call id (internal)', 'call start time', 'answered', 'tags', 'direction', 'user', 'customer number', 'duration (in call)', 'outbound campaign']
 CAMPANA = 'Outbound Campaign'
-CAMPANA_SEG = 30  # segundos en conversación para que una llamada de campaña sin tipificar cuente como efectiva
+CAMPANA_SEG = 10  # una llamada de campaña sin tipificar es efectiva si dura MÁS de estos segundos en conversación
 
 
 NUMEROS_REALES = {}  # cifrado -> número real, solo de los Excel de esta corrida (para la lista local de no encontrados)
 
 
 def leer_excel(path):
-    df = pd.read_excel(path, dtype={'customer number': str})[COLUMNAS].copy()
+    df = pd.read_excel(path, dtype={'customer number': str}).reindex(columns=COLUMNAS).copy()
     for n in df['customer number'].dropna().unique():
         NUMEROS_REALES[cifrar(n)] = n
     df['customer number'] = df['customer number'].map(cifrar)
@@ -102,12 +104,21 @@ def construir(df):
     # Campaña sin tipificar: solo trae "Outbound Campaign" (y quizá "Local Presence"); se decide por la duración
     sin_tip = tg.map(lambda t: not [x for x in (s.strip() for s in t.split(',')) if x and x not in (CAMPANA, 'Local Presence')])
     dur = pd.to_numeric(df.get('duration (in call)'), errors='coerce').fillna(0) if 'duration (in call)' in df else 0
-    eff = eff | (df.y & tg.str.contains(CAMPANA) & sin_tip & (dur >= CAMPANA_SEG))
-    df['c'] = 'no'; df.loc[df.y, 'c'] = 'auto'; df.loc[eff, 'c'] = 'efec'
+    camp_st = tg.str.contains(CAMPANA) & sin_tip  # campaña sin tipificar: toda cuenta como conectada
+    eff = eff | (camp_st & (dur > CAMPANA_SEG))
+    df['c'] = 'no'; df.loc[df.y | camp_st, 'c'] = 'auto'; df.loc[eff, 'c'] = 'efec'
     def tip(t):
-        p = [x.strip() for x in str(t).split(',') if x.strip() and x.strip() != 'Local Presence']
-        return p[0] if p else 'Solo Local Presence'
+        # La etiqueta de campaña no es una tipificación: manda la que haya puesto la asesora, aunque venga después
+        todas = [x.strip() for x in str(t).split(',') if x.strip() and x.strip() != 'Local Presence']
+        p = [x for x in todas if x != CAMPANA]
+        return p[0] if p else (CAMPANA if todas else 'Solo Local Presence')
     df['tip'] = tg.map(tip)
+    # Campaña de Aircall (columna "outbound campaign"): nombre sin espacios repetidos; -1 = sin campaña
+    camp = df['outbound campaign'].fillna('').astype(str).str.split().str.join(' ') if 'outbound campaign' in df else pd.Series('', index=df.index)
+    con = camp[camp != '']
+    campanas = con.groupby(con).apply(lambda s: df.t[s.index].min()).sort_values().index.tolist() if len(con) else []
+    df['ca'] = camp.map({c: k for k, c in enumerate(campanas)}).fillna(-1).astype(int)
+    df['ds'] = (dur * df.y).astype(int) if not isinstance(dur, int) else 0  # segundos en conversación
     o = df.direction.eq('outbound')
     df['i'] = 0; df['p'] = 0
     oo = df[o].copy()
@@ -119,11 +130,12 @@ def construir(df):
     df['d'] = df.direction.map({'outbound': 's', 'inbound': 'e'})
     asesoras = sorted(df.user.unique()); tips = df.tip.value_counts().index.tolist()
     df['ai'] = df.user.map({a: k for k, a in enumerate(asesoras)}); df['ti'] = df.tip.map({t: k for k, t in enumerate(tips)})
-    g = df.groupby(['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p']).size().reset_index(name='n')
-    datos = {'columnas': ['fecha', 'hora', 'asesora', 'direccion', 'clase', 'tipificacion', 'intento', 'primer_contacto', 'llamadas'],
+    g = df.groupby(['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p', 'ca']).agg(n=('t', 'size'), ds=('ds', 'sum')).reset_index()
+    datos = {'columnas': ['fecha', 'hora', 'asesora', 'direccion', 'clase', 'tipificacion', 'intento', 'primer_contacto', 'llamadas', 'campana', 'segundos'],
              'asesoras': [{'nombre': a, 'equipo': equipo_de(a)} for a in asesoras],
              'tipificaciones': tips,
-             'filas': g[['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p', 'n']].values.tolist()}
+             'campanas': campanas,
+             'filas': g[['f', 'h', 'ai', 'd', 'c', 'ti', 'i', 'p', 'n', 'ca', 'ds']].values.tolist()}
     return datos, df
 
 

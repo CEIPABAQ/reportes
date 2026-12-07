@@ -315,7 +315,9 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     neg['del_panel'] = neg.pipeline.isin(PIPELINES_IDS.keys())
     neg = neg.sort_values(['del_panel', 'activo', 'creado'], ascending=[False, False, False]).drop_duplicates('hash')
 
-    ll = llamadas[['t', 'f', 'h', 'ti', 'i', 'p', 'user', 'c', 'customer number']].rename(columns={'customer number': 'hash'}).copy()
+    if 'ca' not in llamadas:
+        llamadas = llamadas.assign(ca=-1)
+    ll = llamadas[['t', 'f', 'h', 'ti', 'i', 'p', 'user', 'c', 'ca', 'customer number']].rename(columns={'customer number': 'hash'}).copy()
     ll = ll.sort_values('t').reset_index(drop=True)
     ll = ll.merge(neg[['hash', 'id']], on='hash', how='left')
     ll['en_crm'] = ll.id.notna()
@@ -369,7 +371,7 @@ def construir(llamadas, asesoras, indice, detalle, sincronizado, leads, numeros_
     ll['num'] = pd.factorize(ll.hash)[0]
     ll['ai'] = ll.user.map({a: k for k, a in enumerate(asesoras)})
     ll['ci'] = ll.c.map({'no': 0, 'auto': 1, 'efec': 2})
-    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo', 'i', 'p', 'op']
+    cols = ['f', 'h', 'ai', 'ci', 'ti', 'neg', 'num', 'propia', 'tramo', 'i', 'p', 'op', 'ca']  # ca: campaña (índice a DATOS.campanas)
     g = ll.groupby(cols).size().reset_index(name='n')
 
     # Fichas: categorías como índices a listas, fechas como texto
