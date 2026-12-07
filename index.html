@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 <div class="pa-fondo">
@@ -99,6 +99,7 @@
       <div class="card"><span class="k">Automáticas</span><span class="v" data-draw="n" data-source="kpi_s" data-field="conectadas" data-row="0">—</span><span class="s"><b data-draw="p" data-source="kpi_s" data-field="pct_conect" data-row="0">—</b> de las llamadas</span></div>
       <div class="card"><span class="k">Efectivas</span><span class="v" data-draw="n" data-accent data-source="kpi_s" data-field="efectivas" data-row="0">—</span><span class="s">Eficiencia: <b data-draw="p" data-source="kpi_s" data-field="pct_efec" data-row="0">—</b> de las llamadas</span></div>
     </div>
+    <p class="camp-enlace" data-draw="camp_resumen_sal" style="display:none"></p>
 
     <div class="duo">
       <div id="g-diario">
@@ -544,7 +545,7 @@
 
   <section class="tab" id="campanas" role="tabpanel" aria-label="Campañas" hidden>
     <p class="say">Llamadas que se hicieron dentro de una campaña de Aircall (columna <i>outbound campaign</i>), para comparar cuál rinde más. Usa los filtros de arriba (fecha, semanas, núcleos, equipos y asesoras) y, si quieres, marca solo algunas campañas. Las campañas se comparan con las llamadas sin campaña del mismo periodo. Haz clic en una cifra para ver los leads.</p>
-    <p class="nota-clic" data-draw="camp_aviso" hidden>—</p>
+    <p class="nota-clic" data-draw="camp_aviso" style="display:none">—</p>
     <div class="seg-fila"><span>Campañas</span>
       <div class="ctl ms" id="ctl-camp">
         <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="camp_label">Todas las campañas</span> ▾</button>
@@ -609,6 +610,7 @@
 
     <div id="camp-detalle">
       <h2>Detalle de la campaña: <span data-draw="camp_det_nombre">—</span></h2>
+      <p class="nota-reco" data-draw="camp_nota" style="display:none"></p>
       <p class="say" data-draw="camp_det_sub">—</p>
       <div class="seg" data-draw="camp_det_botones" role="group" aria-label="Elegir campaña"></div>
       <div class="cards" style="margin-top:var(--cds-gap-md)">
@@ -986,9 +988,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="datos.js?v=202612071623"></script>
 <script src="crm.js?v=202612071623"></script>
-<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=25" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=25"></script>
-<script src="crm_panel.js?v=25"></script>
-<script src="campanas.js?v=25"></script>
+<script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=27" onerror="this.remove()"><\/script>');</script>
+<script src="app.js?v=27"></script>
+<script src="crm_panel.js?v=27"></script>
+<script src="campanas.js?v=27"></script>
 </body>
 </html>

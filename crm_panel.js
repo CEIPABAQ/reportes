@@ -778,7 +778,10 @@ function fichaLead(n, p) {
   if (!ll.length) bl.appendChild(el('p', {class: 'f-nota', text: 'Nadie lo ha llamado por Aircall.'}));
   else bl.appendChild(el('ul', {class: 'f-llamadas'}, ll.map(r => el('li', {},
     el('span', {text: `${fA(r.fecha)} · ${String(r.hora).padStart(2, '0')}:00`}), el('span', {text: r.asesora}),
-    el('span', {class: r.clase === 2 ? 'efec' : r.clase === 1 ? 'conect' : '', text: `${CL[r.clase]} · ${r.tip}${r.llamadas > 1 ? ` (×${r.llamadas})` : ''}`})))));
+    el('span', {class: r.clase === 2 ? 'efec' : r.clase === 1 ? 'conect' : '', text: `${CL[r.clase]} · ${r.tip === 'Outbound Campaign' && r.camp ? 'sin tipificar' : r.tip}${r.llamadas > 1 ? ` (×${r.llamadas})` : ''}`}),
+    // Llamada de campaña: el nombre lleva a la pestaña Campañas, con esa campaña abierta
+    r.camp && window.irACampana ? el('button', {type: 'button', class: 'f-camp', title: 'Ver esta campaña en la pestaña Campañas',
+      onclick: () => window.irACampana(r.camp), text: `Campaña ${r.camp} ›`}) : null))));
   caja.appendChild(bl);
   if (p) caja.appendChild(el('div', {class: 'f-bloque f-ancho'}, el('h4', {text: 'Observaciones en HubSpot'}),
     el('p', {class: 'f-obs', text: p.observaciones || 'Sin observaciones.'})));

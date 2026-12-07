@@ -213,8 +213,8 @@ dash.draw('camp_label', el => {
 dash.draw('camp_aviso', el => {
   const t = dash.data('camp_tabla'), g = dash.data('llamadas'), pocas = dash.data('camp_pocas').data || [];
   const hay = g.status === 'ok' && g.data.some(r => r.campana);
-  if (hay && pocas.length && !(t.data || []).length) { el.hidden = false; el.textContent = `En este periodo solo hay campañas con menos de ${CAMP_MIN} llamadas: ${pocas.map(x => x.campana).join(', ')}. Márcalas en el filtro de campañas para verlas.`; return; }
-  el.hidden = t.status === 'ok' && t.data.length > 0;
+  if (hay && pocas.length && !(t.data || []).length) { el.style.display = ""; el.textContent = `En este periodo solo hay campañas con menos de ${CAMP_MIN} llamadas: ${pocas.map(x => x.campana).join(', ')}. Márcalas en el filtro de campañas para verlas.`; return; }
+  el.style.display = t.status === "ok" && t.data.length > 0 ? "none" : "";
   el.textContent = !hay ? 'Todavía no hay llamadas de campaña en los datos cargados.' : 'No hay llamadas de campaña con los filtros elegidos. Prueba con otro periodo o quita el filtro de asesoras.';
 });
 dash.draw('camp_ref_texto', el => {
@@ -242,4 +242,44 @@ textDraw('seg', v => n0(Math.round(v)) + ' s');
 dash.onData(() => {
   const k = campMetrica();
   document.querySelectorAll('#seg-camp-m button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cm === k ? 'true' : 'false'));
+});
+
+/* ======== Enlaces desde las demás pestañas ======== */
+// Abre la pestaña Campañas con esa campaña en el detalle. Si los filtros de arriba la dejan por fuera
+// (otra fecha, otra asesora), se quitan para que se vea, y se avisa.
+window.irACampana = function (nombre) {
+  const dlg = document.getElementById('ficha'); if (dlg && dlg.open) dlg.close();
+  const g = dash.data('llamadas');
+  const visible = (dash.data('camp_base').data || []).some(r => r.campana === nombre);
+  const upd = {camp: null, camp_det: nombre, camp_nota: null};
+  if (!visible && g.status === 'ok' && g.data.some(r => r.campana === nombre)) {
+    Object.assign(upd, {desde: null, hasta: null, semanas: null, nucleos: null, equipos: null, asesoras: null, camp_nota: 1});
+  }
+  dash.setParams(upd);
+  mostrar('campanas');
+  setTimeout(() => { const d = document.getElementById('camp-detalle'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120);
+};
+dash.draw('camp_nota', el => {
+  el.style.display = dash.params().camp_nota ? "" : "none";
+  el.textContent = 'Se quitaron los filtros de fecha y de asesoras de arriba para mostrar esta campaña completa.';
+});
+dash.calc('camp_sal', {
+  inputs: ['camp_base'], title: 'Resumen de campañas para la pestaña Salientes',
+  fn: base => {
+    const c = base.filter(r => r.campana), s = base.filter(r => !r.campana);
+    if (!c.length) return [];
+    const por = [...agrupar(c, 'campana')].map(([n, rs]) => ({n, ...medir(rs)})).filter(x => x.llamadas >= CAMP_MIN).sort((a, b) => b.pct_efec - a.pct_efec);
+    return [{camp: medir(c), sin: medir(s), campanas: new Set(c.map(r => r.campana)).size, mejor: por[0] || null}];
+  }
+});
+dash.draw('camp_resumen_sal', el => {
+  const g = dash.data('camp_sal'); const x = g.status === 'ok' ? g.data[0] : null;
+  el.replaceChildren(); el.style.display = x ? "" : "none";
+  if (!x) return;
+  const t = document.createElement('span');
+  t.textContent = `Campañas: ${n0(x.camp.llamadas)} de estas llamadas fueron de ${x.campanas} ${x.campanas === 1 ? 'campaña' : 'campañas'}, con eficiencia ${pc(x.camp.pct_efec)} (sin campaña, ${pc(x.sin.pct_efec)}).` +
+    (x.mejor && x.campanas > 1 ? ` La que más rinde: ${x.mejor.n} (${pc(x.mejor.pct_efec)}).` : '');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = 'Ver la pestaña Campañas ›';
+  b.onclick = () => { mostrar('campanas'); window.scrollTo({top: document.querySelector('.tabs').offsetTop - 8, behavior: 'smooth'}); };
+  el.append(t, ' ', b);
 });
