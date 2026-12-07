@@ -57,6 +57,10 @@ Si entra una asesora nueva a Posgrados, agrégala en la línea `POSGRADOS` de `a
 
 Muestra solo las llamadas de las activadoras: tarjetas, gráficos por día, tabla por activadora, por hora y no conectadas. Sus llamadas no se cuentan en Salientes, No conectadas, Por hora, Rellamadas, Semana a semana ni en las pestañas CRM. Mientras no haya llamadas suyas en los datos, la pestaña muestra un aviso y se llena sola al cargar el Excel.
 
+## Pestaña Campañas
+
+Compara las campañas de Aircall (columna `outbound campaign` del Excel; el historial la guarda y `campanas.js` dibuja la pestaña). Usa los filtros de arriba y un filtro propio para marcar campañas. Trae tarjetas, un ranking contra las llamadas sin campaña del mismo periodo (eficiencia, efectivas / automáticas, % automáticas, duración promedio, sin tipificar o llamadas), el resumen por campaña, la tabla asesora × campaña y el detalle de la campaña elegida (por asesora, por hora y cómo terminaron las llamadas). Toda cifra abre la lista de leads, como en las pestañas CRM. Las campañas con menos de 20 llamadas (`CAMP_MIN`) no salen en las tablas salvo que se marquen en el filtro. "Sin tipificar" son las automáticas que solo traen la etiqueta Outbound Campaign; si la asesora puso otra tipificación, manda esa aunque venga después de la etiqueta de campaña.
+
 ## Pestañas CRM pregrado y CRM posgrado
 
 - **Cruce:** el número de cada llamada saliente se busca en el celular de los negocios de HubSpot, normalizado a solo dígitos con indicativo, así que coinciden `+57 300 123 4567`, `3001234567`, `573001234567` y otras variantes. Si un número tiene varios negocios, se toma uno de pipeline activo y, entre ellos, el más reciente.

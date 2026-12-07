@@ -41,11 +41,12 @@ function crmCargar() {
   const N = crmNegocios();
   // columnas: f, h, ai, ci, ti, neg, num, propia, tramo, i (intento), p (primer contacto), llamadas
   const ix = Object.fromEntries((C.columnas || []).map((c, i) => [c, i]));
-  const iI = ix.i, iP = ix.p, iO = ix.op, iL = ix.llamadas != null ? ix.llamadas : 9, OP = C.otros_pipelines || [];
+  const iI = ix.i, iP = ix.p, iO = ix.op, iCa = ix.ca, iL = ix.llamadas != null ? ix.llamadas : 9, OP = C.otros_pipelines || [];
+  const CA = (window.DATOS || {}).campanas || [];
   crmFilas = C.filas.map(r => {
     const n = r[5] >= 0 ? N[r[5]] : null, a = A[r[2]];
     return {fecha: r[0], hora: r[1], asesora: a ? a.nombre : '—', equipo: a ? a.equipo : '—', clase: r[3], tip: T[r[4]] || '—',
-      neg: r[5], num: r[6], propia: r[7], tramo: r[8], llamadas: r[iL], intento: iI != null ? r[iI] : null, pc: iP != null ? r[iP] : null,
+      neg: r[5], num: r[6], propia: r[7], camp: iCa != null && r[iCa] >= 0 ? CA[r[iCa]] : null, tramo: r[8], llamadas: r[iL], intento: iI != null ? r[iI] : null, pc: iP != null ? r[iP] : null,
       otroPipe: r[5] === -2 ? (iO != null && r[iO] >= 0 ? OP[r[iO]] : '(otro pipeline)') : null,
       pipeline: n ? n.pipeline : (r[5] === -2 ? '(otro pipeline)' : null), etapa: n ? n.etapa : null, canal: n ? n.canal : null,
       activador: n ? n.activador : null, dueno: n ? n.dueno : null, actividad: n ? n.actividad : null, programa: n ? n.programa : null,
@@ -777,7 +778,10 @@ function fichaLead(n, p) {
   if (!ll.length) bl.appendChild(el('p', {class: 'f-nota', text: 'Nadie lo ha llamado por Aircall.'}));
   else bl.appendChild(el('ul', {class: 'f-llamadas'}, ll.map(r => el('li', {},
     el('span', {text: `${fA(r.fecha)} · ${String(r.hora).padStart(2, '0')}:00`}), el('span', {text: r.asesora}),
-    el('span', {class: r.clase === 2 ? 'efec' : r.clase === 1 ? 'conect' : '', text: `${CL[r.clase]} · ${r.tip}${r.llamadas > 1 ? ` (×${r.llamadas})` : ''}`})))));
+    el('span', {class: r.clase === 2 ? 'efec' : r.clase === 1 ? 'conect' : '', text: `${CL[r.clase]} · ${r.tip === 'Outbound Campaign' && r.camp ? 'sin tipificar' : r.tip}${r.llamadas > 1 ? ` (×${r.llamadas})` : ''}`}),
+    // Llamada de campaña: el nombre lleva a la pestaña Campañas, con esa campaña abierta
+    r.camp && window.irACampana ? el('button', {type: 'button', class: 'f-camp', title: 'Ver esta campaña en la pestaña Campañas',
+      onclick: () => window.irACampana(r.camp), text: `Campaña ${r.camp} ›`}) : null))));
   caja.appendChild(bl);
   if (p) caja.appendChild(el('div', {class: 'f-bloque f-ancho'}, el('h4', {text: 'Observaciones en HubSpot'}),
     el('p', {class: 'f-obs', text: p.observaciones || 'Sin observaciones.'})));
