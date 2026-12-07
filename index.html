@@ -839,7 +839,7 @@
   <details id="definiciones">
     <summary>Cómo se clasifica cada llamada</summary>
     <p><b>Automática (antes "conectada"):</b> Aircall registró la llamada como contestada (answered = Yes). Incluye buzón, mensajes de la operadora y llamadas cortadas.</p>
-    <p><b>Efectiva:</b> conectada y con cualquier etiqueta que diga "Contactado", incluidas "Contactado no puede hablar" y "Contactado Mensaje con familiar/conocido", sin importar la duración. En campañas, una llamada que la asesora no tipificó (solo trae la etiqueta Outbound Campaign) cuenta siempre como automática, y como efectiva si duró más de 10 segundos en conversación (sin el timbre).</p>
+    <p><b>Efectiva:</b> conectada y con cualquier etiqueta que diga "Contactado", incluidas "Contactado no puede hablar" y "Contactado Mensaje con familiar/conocido", sin importar la duración. En campañas, una llamada que la asesora no tipificó (solo trae la etiqueta Outbound Campaign) cuenta como efectiva si se contestó y duró más de 10 segundos en conversación (sin el timbre). Si no se contestó, queda como no conectada.</p>
     <p><b>Porcentajes:</b> % automáticas = automáticas / llamadas. Eficiencia = efectivas / llamadas (siempre sobre todas las llamadas, no solo las automáticas).</p>
     <p><b>Entrantes:</b> toda llamada entrante conectada cuenta como efectiva.</p>
     <p><b>Semanas:</b> de lunes a domingo; la semana 1 empieza el 12 de octubre. <b>Núcleos:</b> periodos de dos meses; el núcleo 1 va del 12 de octubre al 11 de diciembre.</p>
@@ -853,8 +853,8 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="datos.js?v=202612071623"></script>
-<script src="crm.js?v=202612071623"></script>
+<script src="datos.js?v=202612071650"></script>
+<script src="crm.js?v=202612071650"></script>
 <script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=22" onerror="this.remove()"><\/script>');</script>
 <script src="app.js?v=22"></script>
 <script src="crm_panel.js?v=22"></script>

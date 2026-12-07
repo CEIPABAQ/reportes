@@ -17,9 +17,9 @@ crm.js queda como estaba. Con --sin-crm se salta el cruce.
 
 Reglas: conectada = answered Yes; efectiva = conectada con cualquier etiqueta que diga
 "Contactado" (incluye "no puede hablar" y "familiar"), sin importar la duración.
-Llamadas de campaña (etiqueta "Outbound Campaign") que la asesora no tipificó: cuentan todas como
-conectadas (automáticas), aunque Aircall no las marque como contestadas, y como efectivas si duraron
-más de CAMPANA_SEG segundos en conversación (sin el timbre).
+Llamadas de campaña (etiqueta "Outbound Campaign") que la asesora no tipificó: son conectadas solo si
+Aircall las marca como contestadas (answered Yes), y efectivas si además duraron más de CAMPANA_SEG
+segundos en conversación (sin el timbre). Las no contestadas quedan como no conectadas.
 Si la asesora sí puso una tipificación (Cuelga, Sin contestar, Contactado...), manda esa.
 Cada llamada guarda su campaña (columna "outbound campaign") para la pestaña Campañas.
 Posgrados: Lina Beleno y Ana Isabel Zambrano Avendano; el resto, Pregrados.
@@ -104,9 +104,9 @@ def construir(df):
     # Campaña sin tipificar: solo trae "Outbound Campaign" (y quizá "Local Presence"); se decide por la duración
     sin_tip = tg.map(lambda t: not [x for x in (s.strip() for s in t.split(',')) if x and x not in (CAMPANA, 'Local Presence')])
     dur = pd.to_numeric(df.get('duration (in call)'), errors='coerce').fillna(0) if 'duration (in call)' in df else 0
-    camp_st = tg.str.contains(CAMPANA) & sin_tip  # campaña sin tipificar: toda cuenta como conectada
-    eff = eff | (camp_st & (dur > CAMPANA_SEG))
-    df['c'] = 'no'; df.loc[df.y | camp_st, 'c'] = 'auto'; df.loc[eff, 'c'] = 'efec'
+    camp_st = tg.str.contains(CAMPANA) & sin_tip  # campaña sin tipificar: se decide por la duración
+    eff = eff | (df.y & camp_st & (dur > CAMPANA_SEG))
+    df['c'] = 'no'; df.loc[df.y, 'c'] = 'auto'; df.loc[eff, 'c'] = 'efec'
     def tip(t):
         # La etiqueta de campaña no es una tipificación: manda la que haya puesto la asesora, aunque venga después
         todas = [x.strip() for x in str(t).split(',') if x.strip() and x.strip() != 'Local Presence']
