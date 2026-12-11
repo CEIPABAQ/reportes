@@ -1,6 +1,7 @@
 /* ---------- Pestaña Campañas: resumen y comparativo de las campañas de Aircall (columna "outbound campaign") ---------- */
 /* Usa las utilidades de app.js y crm_panel.js (dash, medir, agrupar, cuerpo, GRUPO_AIR, COL_AIR); se carga después de ellos.
-   Toma los filtros de arriba (fecha, semanas, núcleos, equipos, asesoras); las activadoras no entran, como en las demás pestañas. */
+   Toma los filtros de arriba (fecha, semanas, núcleos, equipos, asesoras). A diferencia de las demás pestañas, aquí
+   sí entran las activadoras, porque también llaman en las campañas. */
 const CAMP_SIN_TIP = 'Outbound Campaign';  // lo que queda como tipificación cuando la asesora no eligió ninguna
 const CAMP_MIN = 20;                       // llamadas mínimas para entrar en las tablas (salvo que se marque en el filtro)
 const campHora = h => `${String(h).padStart(2, '0')}:00`;
@@ -33,7 +34,7 @@ function medirCamp(rs, conFechas) {
 }
 
 /* ======== Cálculos ======== */
-dash.calc('camp_base', {inputs: ['filtro'], title: 'Salientes con los filtros de arriba', fn: f => f.filter(r => r.direccion === 'Saliente')});
+dash.calc('camp_base', {inputs: ['filtro_camp'], title: 'Salientes con los filtros de arriba', fn: f => f.filter(r => r.direccion === 'Saliente')});
 dash.calc('camp_tabla', {
   inputs: ['camp_base'], title: 'Indicadores por campaña',
   description: 'Una fila por campaña de Aircall (las marcadas en el filtro de campañas, o todas las de 20 llamadas o más), de mejor a peor eficiencia.',

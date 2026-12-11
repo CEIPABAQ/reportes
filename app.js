@@ -108,17 +108,24 @@ function agrupar(rows, key) {
 }
 
 const EQ_ACT = 'Activadoras';
+// Filtros de arriba. conAct: incluir a las activadoras (solo la pestaña Campañas; las demás las dejan fuera)
+function filtrarLlamadas(llamadas, conAct) {
+  const p = dash.params();
+  const sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
+  return llamadas.filter(r => (conAct || r.equipo !== EQ_ACT) &&  // las activadoras van en su propia pestaña
+    (!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) &&
+    (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) &&
+    (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
+}
 dash.calc('filtro', {
   inputs: ['llamadas'], title: 'Llamadas con los filtros aplicados',
   description: 'Filas del archivo que cumplen los filtros de fecha, semanas, núcleos, equipos y asesoras (en cada filtro se puede marcar más de una opción).',
-  fn: (llamadas) => {
-    const p = dash.params();
-    const sem = lista(p.semanas).map(Number), nuc = lista(p.nucleos).map(Number), eq = lista(p.equipos), as = lista(p.asesoras);
-    return llamadas.filter(r => r.equipo !== EQ_ACT &&  // las activadoras van en su propia pestaña
-      (!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) &&
-      (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) &&
-      (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
-  }
+  fn: llamadas => filtrarLlamadas(llamadas, false)
+});
+dash.calc('filtro_camp', {
+  inputs: ['llamadas'], title: 'Llamadas con los filtros aplicados, activadoras incluidas',
+  description: 'Igual que el filtro general, pero con las llamadas de las activadoras: las usa la pestaña Campañas.',
+  fn: llamadas => filtrarLlamadas(llamadas, true)
 });
 dash.calc('kpi_s', {
   inputs: ['filtro'], title: 'Indicadores de salientes', description: 'Totales y porcentajes de las llamadas salientes filtradas.',
