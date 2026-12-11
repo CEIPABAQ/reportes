@@ -544,7 +544,7 @@
   </section>
 
   <section class="tab" id="campanas" role="tabpanel" aria-label="Campañas" hidden>
-    <p class="say">Llamadas que se hicieron dentro de una campaña de Aircall (columna <i>outbound campaign</i>), para comparar cuál rinde más. Aquí sí entran las activadoras (Maria Pacheco, Alison Villalba y Katherine Garay). Usa los filtros de arriba (fecha, semanas, núcleos, equipos y asesoras) y, si quieres, marca solo algunas campañas. Las campañas se comparan con las llamadas sin campaña del mismo periodo. Haz clic en una cifra para ver los leads.</p>
+    <p class="say">Llamadas que se hicieron dentro de una campaña de Aircall (columna <i>outbound campaign</i>), para comparar cuál rinde más. Aquí sí entran las activadoras (Maria Pacheco, Alison Villalba y Katherine Garay). Usa los filtros de arriba (fecha, semanas, núcleos, equipos y asesoras) y, si quieres, marca solo algunas campañas o algunas asesoras (este filtro de asesoras es solo de esta pestaña e incluye a las activadoras). Las campañas se comparan con las llamadas sin campaña del mismo periodo. Haz clic en una cifra para ver los leads.</p>
     <p class="nota-clic" data-draw="camp_aviso" style="display:none">—</p>
     <div class="seg-fila"><span>Campañas</span>
       <div class="ctl ms" id="ctl-camp">
@@ -552,6 +552,14 @@
         <div class="pop ms-pop" hidden>
           <div class="ms-list" data-draw="camp_opciones" role="group" aria-label="Campañas"></div>
           <div class="ms-acc"><span>Marca varias para comparar</span><button type="button" data-ms-limpiar="camp">Quitar selección</button></div>
+        </div>
+      </div>
+      <span>Asesoras</span>
+      <div class="ctl ms" id="ctl-camp-as">
+        <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="camp_as_label">Todas las asesoras</span> ▾</button>
+        <div class="pop ms-pop" hidden>
+          <div class="ms-list" data-draw="camp_as_opciones" role="group" aria-label="Asesoras de las campañas"></div>
+          <div class="ms-acc"><span>Marca varias para comparar</span><button type="button" data-ms-limpiar="camp_as">Quitar selección</button></div>
         </div>
       </div>
     </div>
@@ -989,8 +997,8 @@
 <script src="datos.js?v=202612110706"></script>
 <script src="crm.js?v=202612110706"></script>
 <script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=27" onerror="this.remove()"><\/script>');</script>
-<script src="app.js?v=28"></script>
-<script src="crm_panel.js?v=28"></script>
-<script src="campanas.js?v=28"></script>
+<script src="app.js?v=29"></script>
+<script src="crm_panel.js?v=29"></script>
+<script src="campanas.js?v=29"></script>
 </body>
 </html>

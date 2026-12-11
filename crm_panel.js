@@ -596,7 +596,8 @@ function filtroAir(rows, id) {
       (!sem.length || sem.includes(semanaDe(r.fecha))) && (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!asAct.length || asAct.includes(r.asesora)));
   }
   const conAct = id.startsWith('camp_');  // pestaña Campañas: las activadoras también cuentan
-  return rows.filter(r => (conAct || r.equipo !== 'Activadoras') && (!conFecha || ((!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) && (!sem.length || sem.includes(semanaDe(r.fecha))))) &&
+  const ca = conAct ? lista(p.camp_as) : [];  // y su propio filtro de asesoras
+  return rows.filter(r => (conAct || r.equipo !== 'Activadoras') && (!ca.length || ca.includes(r.asesora)) && (!conFecha || ((!p.desde || r.fecha >= p.desde) && (!p.hasta || r.fecha <= p.hasta) && (!sem.length || sem.includes(semanaDe(r.fecha))))) &&
     (!nuc.length || nuc.includes(nucleoDe(r.fecha))) && (!eq.length || eq.includes(r.equipo)) && (!as.length || as.includes(r.asesora)));
 }
 function marcarClic(td, fila, campo, id) {

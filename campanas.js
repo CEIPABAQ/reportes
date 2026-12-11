@@ -34,7 +34,12 @@ function medirCamp(rs, conFechas) {
 }
 
 /* ======== Cálculos ======== */
-dash.calc('camp_base', {inputs: ['filtro_camp'], title: 'Salientes con los filtros de arriba', fn: f => f.filter(r => r.direccion === 'Saliente')});
+dash.calc('camp_base0', {inputs: ['filtro_camp'], title: 'Salientes con los filtros de arriba', fn: f => f.filter(r => r.direccion === 'Saliente')});
+// Filtro de asesoras propio de esta pestaña (parámetro camp_as): se suma al de asesoras de arriba
+dash.calc('camp_base', {
+  inputs: ['camp_base0'], title: 'Salientes con los filtros de arriba y las asesoras elegidas en Campañas',
+  fn: b => { const as = lista(dash.params().camp_as); return as.length ? b.filter(r => as.includes(r.asesora)) : b; }
+});
 dash.calc('camp_tabla', {
   inputs: ['camp_base'], title: 'Indicadores por campaña',
   description: 'Una fila por campaña de Aircall (las marcadas en el filtro de campañas, o todas las de 20 llamadas o más), de mejor a peor eficiencia.',
@@ -207,6 +212,20 @@ dash.draw('camp_opciones', cont => {
   cont.replaceChildren(...ops.map(([c, k]) => opcion(c, c, `${n0(k)} llamadas${desde.has(c) ? ' · desde el ' + fCorto(desde.get(c)) : ''}`, sel.includes(c))));
   cont.onchange = () => { const v = [...cont.querySelectorAll('input:checked')].map(i => i.value); dash.setParams({camp: v.length ? v : null, camp_det: null}); };
 });
+// Asesoras de la pestaña Campañas: las que llamaron en alguna campaña con los filtros de arriba, activadoras incluidas
+dash.draw('camp_as_opciones', cont => {
+  const b = dash.data('camp_base0'), sel = lista(dash.params().camp_as);
+  const cuenta = new Map(), eq = new Map();
+  if (b.status === 'ok') for (const r of b.data) if (r.campana) { cuenta.set(r.asesora, (cuenta.get(r.asesora) || 0) + r.llamadas); eq.set(r.asesora, r.equipo); }
+  const ops = [...cuenta].sort((x, y) => x[0].localeCompare(y[0], 'es'));
+  sel.filter(a => !cuenta.has(a)).forEach(a => ops.push([a, 0]));
+  cont.replaceChildren(...ops.map(([a, k]) => opcion(a, a, `${eq.get(a) || ''}${eq.has(a) ? ' · ' : ''}${n0(k)} llamadas en campañas`, sel.includes(a))));
+  cont.onchange = () => { const v = [...cont.querySelectorAll('input:checked')].map(i => i.value); dash.setParams({camp_as: v.length ? v : null}); };
+});
+dash.draw('camp_as_label', el => {
+  const v = lista(dash.params().camp_as);
+  el.textContent = !v.length ? 'Todas las asesoras' : v.length <= 2 ? v.map(a => a.split(' ')[0]).join(' y ') : `${v.length} asesoras`;
+});
 dash.draw('camp_label', el => {
   const v = lista(dash.params().camp);
   el.textContent = !v.length ? 'Todas las campañas' : v.length <= 2 ? v.join(' y ') : `${v.length} campañas`;
@@ -216,7 +235,7 @@ dash.draw('camp_aviso', el => {
   const hay = g.status === 'ok' && g.data.some(r => r.campana);
   if (hay && pocas.length && !(t.data || []).length) { el.style.display = ""; el.textContent = `En este periodo solo hay campañas con menos de ${CAMP_MIN} llamadas: ${pocas.map(x => x.campana).join(', ')}. Márcalas en el filtro de campañas para verlas.`; return; }
   el.style.display = t.status === "ok" && t.data.length > 0 ? "none" : "";
-  el.textContent = !hay ? 'Todavía no hay llamadas de campaña en los datos cargados.' : 'No hay llamadas de campaña con los filtros elegidos. Prueba con otro periodo o quita el filtro de asesoras.';
+  el.textContent = !hay ? 'Todavía no hay llamadas de campaña en los datos cargados.' : 'No hay llamadas de campaña con los filtros elegidos. Prueba con otro periodo o quita los filtros de asesoras.';
 });
 dash.draw('camp_ref_texto', el => {
   const r = dash.data('camp_ref'); const x = r.status === 'ok' ? r.data[0] : null;
@@ -254,7 +273,7 @@ window.irACampana = function (nombre) {
   const visible = (dash.data('camp_base').data || []).some(r => r.campana === nombre);
   const upd = {camp: null, camp_det: nombre, camp_nota: null};
   if (!visible && g.status === 'ok' && g.data.some(r => r.campana === nombre)) {
-    Object.assign(upd, {desde: null, hasta: null, semanas: null, nucleos: null, equipos: null, asesoras: null, camp_nota: 1});
+    Object.assign(upd, {desde: null, hasta: null, semanas: null, nucleos: null, equipos: null, asesoras: null, camp_as: null, camp_nota: 1});
   }
   dash.setParams(upd);
   mostrar('campanas');
