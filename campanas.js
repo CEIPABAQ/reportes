@@ -250,14 +250,17 @@ dash.draw('camp_det_as_chips', cont => {
   if (b.status !== 'ok' || !b.data.length) return;
   const cuenta = new Map(); for (const r of b.data) cuenta.set(r.asesora, (cuenta.get(r.asesora) || 0) + r.llamadas);
   const ops = [...cuenta].sort((x, y) => y[1] - x[1]);
-  ops.forEach(([a, k]) => cont.appendChild(opcion(a, a, n0(k), !ocultas.includes(a))));
-  const todas = document.createElement('button'); todas.type = 'button'; todas.className = 'btn link'; todas.textContent = 'Ver todas';
-  todas.disabled = !ops.some(([a]) => ocultas.includes(a)); todas.onclick = () => dash.setParams({camp_det_ocultas: null});
-  cont.appendChild(todas);
+  ops.forEach(([a, k]) => cont.appendChild(opcion(a, a, `${n0(k)} llamadas`, !ocultas.includes(a))));
   cont.onchange = () => {
     const v = [...cont.querySelectorAll('input:not(:checked)')].map(i => i.value);
     dash.setParams({camp_det_ocultas: v.length ? v : null});
   };
+});
+dash.draw('camp_det_as_label', el => {
+  const b = dash.data('camp_det_base'), ocultas = campOcultas();
+  const todas = b.status === 'ok' ? [...new Set(b.data.map(r => r.asesora))] : [];
+  const ven = todas.filter(a => !ocultas.includes(a));
+  el.textContent = ven.length === todas.length ? 'Todas las asesoras' : ven.length <= 2 ? (ven.map(a => a.split(' ')[0]).join(' y ') || 'Ninguna') : `${ven.length} de ${todas.length} asesoras`;
 });
 // Detalle: botones para elegir la campaña
 dash.draw('camp_det_botones', cont => {

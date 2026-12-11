@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 <div class="pa-fondo">
@@ -629,8 +629,15 @@
       </div>
       <div id="camp-det-asesoras" style="margin-top:var(--cds-gap-lg)">
         <h3>Por asesora</h3>
-        <p class="cap">Quita la marca de las asesoras que no quieras ver en esta tabla; el total y el promedio se recalculan con las que quedan.</p>
-        <div class="chk-fila" data-draw="camp_det_as_chips" role="group" aria-label="Asesoras que se ven en la tabla"></div>
+        <div class="seg-fila"><span>Asesoras</span>
+          <div class="ctl ms" id="ctl-camp-det-as">
+            <button type="button" class="btn ms-btn" aria-haspopup="listbox" aria-expanded="false"><span data-draw="camp_det_as_label">Todas las asesoras</span> ▾</button>
+            <div class="pop ms-pop" hidden>
+              <div class="ms-list" data-draw="camp_det_as_chips" role="group" aria-label="Asesoras que se ven en la tabla"></div>
+              <div class="ms-acc"><span>Quita las que no quieras ver</span><button type="button" data-ms-limpiar="camp_det_ocultas">Ver todas</button></div>
+            </div>
+          </div>
+        </div>
         <div class="tw">
           <table class="ancha" data-source="camp_det_asesoras" data-row-key="asesora">
             <thead><tr>
@@ -1001,6 +1008,6 @@
 <script>if (!/github\.io$/.test(location.hostname)) document.write('<script src="crm_privado.js?v=27" onerror="this.remove()"><\/script>');</script>
 <script src="app.js?v=30"></script>
 <script src="crm_panel.js?v=30"></script>
-<script src="campanas.js?v=30"></script>
+<script src="campanas.js?v=31"></script>
 </body>
 </html>
