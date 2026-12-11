@@ -77,9 +77,11 @@ function campDet() {
 }
 dash.calc('camp_det_base', {inputs: ['camp_base', 'camp_tabla'], title: 'Llamadas de la campaña elegida', fn: base => { const c = campDet(); return base.filter(r => r.campana === c); }});
 dash.calc('camp_det_kpi', {inputs: ['camp_det_base'], title: 'Indicadores de la campaña elegida', fn: rs => rs.length ? [{campana: campDet(), ...medirCamp(rs, true)}] : []});
+// Asesoras que se quitaron de la tabla "Por asesora" del detalle (por defecto se ven todas)
+const campOcultas = () => lista(dash.params().camp_det_ocultas);
 dash.calc('camp_det_asesoras', {
   inputs: ['camp_det_base'], title: 'Campaña elegida por asesora',
-  fn: rs => [...agrupar(rs, 'asesora')].map(([a, xs]) => ({asesora: a, ...medirCamp(xs)})).sort((x, y) => y.llamadas - x.llamadas)
+  fn: rs => [...agrupar(rs.filter(r => !campOcultas().includes(r.asesora)), 'asesora')].map(([a, xs]) => ({asesora: a, ...medirCamp(xs)})).sort((x, y) => y.llamadas - x.llamadas)
 });
 dash.calc('camp_det_horas', {
   inputs: ['camp_det_base'], title: 'Campaña elegida por hora',
@@ -145,7 +147,7 @@ dash.draw('ch_camp_rank', cont => {
     if (ref != null) { const l = document.createElement('i'); l.className = 'cr-ref'; l.style.left = (ref / max * 100).toFixed(1) + '%'; pista.appendChild(l); }
     const v = document.createElement('span'); v.className = 'cr-val'; v.textContent = M.f(f[k]);
     fila.append(pos, nom, pista, v);
-    fila.onclick = () => { dash.setParams({camp_det: f.campana}); const d = document.getElementById('camp-detalle'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    fila.onclick = () => { dash.setParams({camp_det: f.campana, camp_det_ocultas: null}); const d = document.getElementById('camp-detalle'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
     cont.appendChild(fila);
   });
   const pie = document.createElement('p'); pie.className = 'cap';
@@ -210,7 +212,7 @@ dash.draw('camp_opciones', cont => {
   const ops = [...cuenta].sort((x, y) => desde.get(y[0]).localeCompare(desde.get(x[0])));
   sel.filter(c => !cuenta.has(c)).forEach(c => ops.push([c, 0]));
   cont.replaceChildren(...ops.map(([c, k]) => opcion(c, c, `${n0(k)} llamadas${desde.has(c) ? ' · desde el ' + fCorto(desde.get(c)) : ''}`, sel.includes(c))));
-  cont.onchange = () => { const v = [...cont.querySelectorAll('input:checked')].map(i => i.value); dash.setParams({camp: v.length ? v : null, camp_det: null}); };
+  cont.onchange = () => { const v = [...cont.querySelectorAll('input:checked')].map(i => i.value); dash.setParams({camp: v.length ? v : null, camp_det: null, camp_det_ocultas: null}); };
 });
 // Asesoras de la pestaña Campañas: las que llamaron en alguna campaña con los filtros de arriba, activadoras incluidas
 dash.draw('camp_as_opciones', cont => {
@@ -241,6 +243,22 @@ dash.draw('camp_ref_texto', el => {
   const r = dash.data('camp_ref'); const x = r.status === 'ok' ? r.data[0] : null;
   el.textContent = x && x.llamadas ? `Como referencia, las llamadas sin campaña del mismo periodo: ${n0(x.llamadas)} llamadas, ${pc(x.pct_conect)} automáticas, eficiencia ${pc(x.pct_efec)} y ${pc(x.efec_conect)} de las automáticas terminan en efectiva.` : '';
 });
+// Detalle: casillas para quitar asesoras de la tabla "Por asesora"; al elegir otra campaña vuelven a quedar todas marcadas
+dash.draw('camp_det_as_chips', cont => {
+  const b = dash.data('camp_det_base'), ocultas = campOcultas();
+  cont.replaceChildren();
+  if (b.status !== 'ok' || !b.data.length) return;
+  const cuenta = new Map(); for (const r of b.data) cuenta.set(r.asesora, (cuenta.get(r.asesora) || 0) + r.llamadas);
+  const ops = [...cuenta].sort((x, y) => y[1] - x[1]);
+  ops.forEach(([a, k]) => cont.appendChild(opcion(a, a, n0(k), !ocultas.includes(a))));
+  const todas = document.createElement('button'); todas.type = 'button'; todas.className = 'btn link'; todas.textContent = 'Ver todas';
+  todas.disabled = !ops.some(([a]) => ocultas.includes(a)); todas.onclick = () => dash.setParams({camp_det_ocultas: null});
+  cont.appendChild(todas);
+  cont.onchange = () => {
+    const v = [...cont.querySelectorAll('input:not(:checked)')].map(i => i.value);
+    dash.setParams({camp_det_ocultas: v.length ? v : null});
+  };
+});
 // Detalle: botones para elegir la campaña
 dash.draw('camp_det_botones', cont => {
   const t = dash.data('camp_tabla'); const det = campDet();
@@ -249,7 +267,7 @@ dash.draw('camp_det_botones', cont => {
   t.data.slice().sort((a, b) => (b.desde || '').localeCompare(a.desde || '')).forEach(f => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = f.campana;
     b.setAttribute('aria-pressed', f.campana === det ? 'true' : 'false');
-    b.onclick = () => dash.setParams({camp_det: f.campana});
+    b.onclick = () => dash.setParams({camp_det: f.campana, camp_det_ocultas: null});
     cont.appendChild(b);
   });
 });
@@ -271,7 +289,7 @@ window.irACampana = function (nombre) {
   const dlg = document.getElementById('ficha'); if (dlg && dlg.open) dlg.close();
   const g = dash.data('llamadas');
   const visible = (dash.data('camp_base').data || []).some(r => r.campana === nombre);
-  const upd = {camp: null, camp_det: nombre, camp_nota: null};
+  const upd = {camp: null, camp_det: nombre, camp_det_ocultas: null, camp_nota: null};
   if (!visible && g.status === 'ok' && g.data.some(r => r.campana === nombre)) {
     Object.assign(upd, {desde: null, hasta: null, semanas: null, nucleos: null, equipos: null, asesoras: null, camp_as: null, camp_nota: 1});
   }
