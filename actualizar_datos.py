@@ -54,7 +54,8 @@ def equipo_de(nombre):
     return 'Activadoras' if es_activadora(nombre) else ('Posgrados' if nombre in POSGRADOS else 'Pregrados')
 EXCLUIR = {'Bleidys Torres', 'Karina Hernandez'}  # no entran en los reportes
 # Nombres mal escritos en Aircall: se corrigen al leer, antes de asignar equipo y cruzar con el CRM
-CORREGIR_NOMBRES = {'Alison Villlalba': 'Alison Villalba'}
+CORREGIR_NOMBRES = {'Alison Villlalba': 'Alison Villalba', 'katherin Garay': 'Katherine Garay',
+                    'katherine Garay': 'Katherine Garay'}
 
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
