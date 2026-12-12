@@ -28,7 +28,7 @@ function medirCamp(rs, conFechas) {
     dur_prom: campDiv(segundos, m.conectadas), pct_sin_tip: campDiv(sin_tip, m.conectadas)};
   if (conFechas) {
     const fs = [...dias].sort(), hs = [...horas].sort((a, b) => a - b);
-    Object.assign(o, {fechas: campFechas(fs), franja: hs.length ? `${campHora(hs[0])} – ${campHora(hs[hs.length - 1] + 1)}` : '', dias: dias.size, asesoras: ases.size, desde: fs[0]});
+    Object.assign(o, {fechas: campFechas(fs), franja: hs.length ? `${campHora(hs[0])} – ${campHora(hs[hs.length - 1] + 1)}` : '', dias: dias.size, asesoras: ases.size, desde: fs[0], hasta: fs[fs.length - 1]});
   }
   return o;
 }
@@ -117,21 +117,26 @@ dash.draw('t_camp_det_horas', tb => cuerpo(tb, 'camp_det_horas', [['hora', S], [
 dash.draw('t_camp_det_result', tb => cuerpo(tb, 'camp_det_result', [['resultado', S], ['llamadas', n0, '', 'no'], ['pct', pc, '', 'no']]));
 
 // Ranking: una barra por campaña y la línea de las llamadas sin campaña del mismo periodo
+// "fecha" (predeterminada): de la campaña más reciente a la más antigua, por su último día de llamadas; la barra muestra la eficiencia
 const CAMP_METRICAS = {
+  fecha: {t: 'Más recientes primero', f: pc, mejor: 1, valor: 'pct_efec'},
   pct_efec: {t: 'Eficiencia', f: pc, mejor: 1}, efec_conect: {t: 'Efectivas / automáticas', f: pc, mejor: 1},
   pct_conect: {t: '% automáticas', f: pc, mejor: 1}, dur_prom: {t: 'Duración promedio', f: v => n0(Math.round(v)) + ' s', mejor: 1},
   pct_sin_tip: {t: 'Sin tipificar', f: pc, mejor: -1}, llamadas: {t: 'Llamadas', f: n0, mejor: 1, sinRef: true}
 };
-const campMetrica = () => CAMP_METRICAS[dash.params().camp_m] ? dash.params().camp_m : 'pct_efec';
-document.querySelectorAll('#seg-camp-m button').forEach(b => b.addEventListener('click', () => dash.setParams({camp_m: b.dataset.cm === 'pct_efec' ? null : b.dataset.cm})));
+const CAMP_M_DEF = 'fecha';
+const campMetrica = () => CAMP_METRICAS[dash.params().camp_m] ? dash.params().camp_m : CAMP_M_DEF;
+document.querySelectorAll('#seg-camp-m button').forEach(b => b.addEventListener('click', () => dash.setParams({camp_m: b.dataset.cm === CAMP_M_DEF ? null : b.dataset.cm})));
 dash.draw('ch_camp_rank', cont => {
   const t = dash.data('camp_tabla'), r0 = dash.data('camp_ref');
   cont.replaceChildren();
   if (t.status !== 'ok' || !t.data.length) { cont.textContent = 'No hay llamadas de campaña con estos filtros.'; return; }
-  const k = campMetrica(), M = CAMP_METRICAS[k], ref = !M.sinRef && r0.status === 'ok' && r0.data[0] && r0.data[0].llamadas ? r0.data[0][k] : null;
+  const km = campMetrica(), M = CAMP_METRICAS[km], k = M.valor || km, ref = !M.sinRef && r0.status === 'ok' && r0.data[0] && r0.data[0].llamadas ? r0.data[0][k] : null;
   const filas0 = t.data.slice(), pocas = dash.data('camp_pocas').data || [];
-  const filas = filas0.filter(f => f[k] != null).sort((a, b) => (b[k] - a[k]) * M.mejor);
-  const max = Math.max(ref || 0, ...filas.map(f => f[k])) * 1.08 || 1, det = campDet();
+  const filas = km === 'fecha'
+    ? filas0.slice().sort((a, b) => (b.hasta || '').localeCompare(a.hasta || '') || (b.desde || '').localeCompare(a.desde || '') || b.llamadas - a.llamadas)
+    : filas0.filter(f => f[k] != null).sort((a, b) => (b[k] - a[k]) * M.mejor);
+  const max = Math.max(ref || 0, ...filas.map(f => f[k] || 0)) * 1.08 || 1, det = campDet();
   filas.forEach((f, i) => {
     const fila = document.createElement('button'); fila.type = 'button'; fila.className = 'cr-fila' + (f.campana === det ? ' sel' : '');
     fila.setAttribute('aria-pressed', f.campana === det ? 'true' : 'false');
@@ -143,15 +148,15 @@ dash.draw('ch_camp_rank', cont => {
     nom.append(b, s);
     const pista = document.createElement('span'); pista.className = 'cr-pista';
     const barra = document.createElement('i'); barra.className = 'cr-barra' + (ref != null && (f[k] - ref) * M.mejor < 0 ? ' bajo' : '');
-    barra.style.width = (f[k] / max * 100).toFixed(1) + '%'; pista.appendChild(barra);
+    barra.style.width = ((f[k] || 0) / max * 100).toFixed(1) + '%'; pista.appendChild(barra);
     if (ref != null) { const l = document.createElement('i'); l.className = 'cr-ref'; l.style.left = (ref / max * 100).toFixed(1) + '%'; pista.appendChild(l); }
-    const v = document.createElement('span'); v.className = 'cr-val'; v.textContent = M.f(f[k]);
+    const v = document.createElement('span'); v.className = 'cr-val'; v.textContent = f[k] == null ? '—' : M.f(f[k]);
     fila.append(pos, nom, pista, v);
     fila.onclick = () => { dash.setParams({camp_det: f.campana, camp_det_ocultas: null}); const d = document.getElementById('camp-detalle'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); };
     cont.appendChild(fila);
   });
   const pie = document.createElement('p'); pie.className = 'cap';
-  pie.textContent = (ref != null ? `Línea punteada: llamadas sin campaña del mismo periodo (${M.f(ref)}). Las barras rosadas quedan por debajo. ` : '') +
+  pie.textContent = (km === 'fecha' ? 'Ordenadas de la más reciente a la más antigua; la barra y la cifra son la eficiencia. ' : '') + (ref != null ? `Línea punteada: llamadas sin campaña del mismo periodo (${M.f(ref)}). Las barras rosadas quedan por debajo. ` : '') +
     (pocas.length ? `No se muestran por tener menos de ${CAMP_MIN} llamadas: ${pocas.map(x => `${x.campana} (${n0(x.llamadas)})`).join(', ')}; se pueden ver marcándolas en el filtro de campañas. ` : '') +
     'Haz clic en una campaña para ver su detalle.';
   cont.appendChild(pie);
